@@ -1,0 +1,90 @@
+[
+  {
+    "id": "amz-business-prime",
+    "category": "pricing",
+    "product": "Amazon Business Prime",
+    "title": "Amazon Business & Business Prime Plans",
+    "content": "Amazon Business Free Account has ₹0 annual fee and provides GST-compliant tax invoices (enabling up to 18% GST Input Tax Credit savings), Quantity Discounts, and multi-user accounts. Business Prime Essentials costs ₹2,999/year (up to 3 users) and adds unlimited FREE 1-2 day business delivery, Guided Buying controls, Spend Visibility analytics, and 30-day Pay-by-Invoice eligibility. Business Prime Medium/Enterprise (₹9,999-₹29,999/year) supports 100+ users, PO matching, and dedicated Account Managers.",
+    "keywords": ["business prime", "amazon business", "b2b", "gst", "invoice", "itc", "procurement", "annual fee", "2999"]
+  },
+  {
+    "id": "amz-prime-consumer",
+    "category": "pricing",
+    "product": "Amazon Prime",
+    "title": "Amazon Prime Individual Membership",
+    "content": "Amazon Prime costs ₹1,499/year (or ₹299/month). Includes unlimited FREE 1-day/same-day delivery, early access to Prime Day and Great Indian Festival deals, Prime Video, Prime Music, and 5% unlimited cashback with the Amazon Pay ICICI Credit Card.",
+    "keywords": ["prime", "1499", "membership", "delivery", "cashback", "icici", "individual"]
+  },
+  {
+    "id": "amz-discount-policy",
+    "category": "policy",
+    "product": "Amazon Bulk Pricing Policy",
+    "title": "Bulk Volume Tiers & Unauthorized Discount Policy",
+    "content": "Custom RFQ volume discounts are strictly reserved for bulk orders of ₹5,00,000+ (₹5 Lakhs+) or 10+ identical hardware units, subject to Amazon Business Account Manager approval. AI Sales Agents are NEVER authorized to grant, promise, or approve ad-hoc discounts (such as 15%-30% off) on small or single-unit orders under ₹5 Lakhs. For orders under ₹5L, highlight existing Quantity Discounts (up to 5% on 5-9 units), 18% GST Input Tax Credit savings, and 5% Amazon Pay ICICI cashback.",
+    "keywords": ["discount", "custom quote", "rfq", "bulk", "negotiate", "10%", "20%", "25%", "unauthorized", "cheaper"]
+  },
+  {
+    "id": "amz-laptops",
+    "category": "product",
+    "product": "Business Laptops",
+    "title": "Apple MacBook Air M3 & Business Laptops (ThinkPad / Dell)",
+    "content": "Apple MacBook Air 13-inch M3 (16GB/256GB) is listed at ₹99,900 (net effective ~₹84,661 after 18% GST Input Tax Credit for businesses). Lenovo ThinkPad E14 / Dell Inspiron Business Laptop (Intel i5, 16GB RAM, 512GB SSD) is listed at ₹58,000 (net effective ~₹49,153 after 18% GST ITC). Both carry GST-compliant invoices, 1-2 day Prime delivery, and A-to-Z replacement/warranty protection.",
+    "keywords": ["laptop", "macbook", "macbook air", "thinkpad", "dell", "lenovo", "workstation", "99900", "58000"]
+  },
+  {
+    "id": "amz-peripherals",
+    "category": "product",
+    "product": "Office Monitors & Headphones",
+    "title": "Samsung QHD Monitors, Sony WH-1000XM5 & Office Setup",
+    "content": "Samsung 27-inch QHD Ergonomic Monitor is ₹22,500 (ideal for dual-monitor setups and engineering teams). Sony WH-1000XM5 Wireless ANC Headphones are ₹26,990 (popular for hybrid teams and corporate gifting). Amazon Basics Ergonomic Chair & Desk Bundle is ₹18,500. Orders of 5-9 units qualify for automatic 5% Quantity Discounts.",
+    "keywords": ["monitor", "samsung", "headphones", "sony", "xm5", "chair", "desk", "office setup", "gifting", "peripherals"]
+  },
+  {
+    "id": "amz-devices",
+    "category": "product",
+    "product": "Amazon Devices (Echo & Kindle)",
+    "title": "Amazon Devices — Kindle Paperwhite & Echo Show",
+    "content": "Kindle Paperwhite (16GB, glare-free display, weeks of battery) is ₹16,999. Echo Show 8 (smart display with Alexa for conference rooms or smart homes) is ₹13,999. Eligible for bundle deals and corporate gifting packages with custom Prime delivery across India.",
+    "keywords": ["kindle", "echo", "alexa", "amazon devices", "echo show", "reader", "smart home"]
+  },
+  {
+    "id": "amz-seller-fba",
+    "category": "product",
+    "product": "Amazon FBA & Seller Central",
+    "title": "Sell on Amazon & Fulfillment by Amazon (FBA)",
+    "content": "Brands can list products on Amazon.in via Seller Central and use Fulfillment by Amazon (FBA) to store inventory in Amazon Fulfillment Centers, unlocking automatic Prime badges, pan-India 1-2 day delivery, customer service, and returns handling. Referral fees vary by category (typically 2%-15%) plus weight-handling/storage fees.",
+    "keywords": ["seller", "fba", "fulfillment", "sell on amazon", "merchant", "warehouse", "prime badge"]
+  },
+  {
+    "id": "amz-delivery-gst",
+    "category": "onboarding",
+    "product": "GST Billing & Delivery SLA",
+    "title": "Business Registration, GST Invoices & Return Policy",
+    "content": "Opening an Amazon Business account takes <5 minutes using a valid GSTIN or PAN and business email. Every eligible purchase issues a downloadable GST Tax Invoice enabling up to 18% Input Tax Credit (ITC). Prime orders deliver in 1-2 days across 100% serviceable pin codes with easy 7-10 day replacement on defective electronics and A-to-Z Guarantee protection.",
+    "keywords": ["gstin", "gst invoice", "return", "warranty", "delivery", "shipping", "sla", "kyc", "register", "signup"]
+  },
+  {
+    "id": "comp-flipkart",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Amazon vs. Flipkart / Flipkart Wholesale",
+    "content": "Flipkart occasionally runs short-lived consumer bank coupons on single items. Amazon wins for serious buyers and B2B teams on: (1) Guaranteed GST-compliant invoices across millions of SKUs (saving up to 18% via Input Tax Credit), (2) Business Prime multi-user approvals, Spend Analytics, and 30-day Pay-by-Invoice, (3) Consistent 1-2 day Prime logistics and reliable A-to-Z electronics replacement SLA.",
+    "keywords": ["flipkart", "competitor", "compare", "cheaper", "coupon", "bank offer"]
+  },
+  {
+    "id": "comp-croma-reliance",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Amazon vs. Croma / Reliance Digital / Local Dealers",
+    "content": "Offline chains like Croma, Reliance Digital, or local distributors may match single-city quotes, but struggle with pan-India remote-employee delivery, consolidated GST procurement reporting, and multi-category bundling. Amazon Business ships directly to distributed employee addresses on one PO with automated GST ITC invoices and 5%-12% bulk savings.",
+    "keywords": ["croma", "reliance", "reliance digital", "dealer", "offline", "competitor", "compare"]
+  },
+  {
+    "id": "comp-oem-direct",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Amazon vs. Buying Direct (Apple / Dell / Walmart)",
+    "content": "Buying direct from an OEM restricts you to one brand and longer custom lead times (2-4 weeks). Amazon consolidates Apple, Lenovo, Dell, Samsung, Sony, and office supplies under one Amazon Business account with 1-2 day Prime delivery, unified GST billing, and bulk RFQ pricing for 10+ units.",
+    "keywords": ["apple store", "dell direct", "walmart", "oem", "direct", "competitor", "compare"]
+  }
+]
