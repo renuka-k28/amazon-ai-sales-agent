@@ -3,145 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amazon AI Sales Agent — FDE End-to-End Platform</title>
+  <title>Amazon.in — AI Sales Specialist &amp; Business Storefront</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #0f172a; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
-    .amz-dark { background: #131921; }
-    .amz-orange { background: #ff9900; color: #111827; }
-    .amz-blue { background: #146eb4; }
-    .amz-blue-hover:hover { background: #0f5a96; }
+    body { font-family: "Amazon Ember", Inter, Arial, sans-serif; background: #eaeded; color: #0f1111; }
+    .card { background: #ffffff; border: 1px solid #d5d9d9; }
+    .amz-nav { background: #131921; }
+    .amz-subnav { background: #232f3e; }
+    .amz-btn-yellow { background: #ffd814; border: 1px solid #fcd200; color: #0f1111; }
+    .amz-btn-yellow:hover { background: #f7ca00; }
+    .amz-btn-orange { background: #ffa41c; border: 1px solid #ff8f00; color: #0f1111; }
+    .amz-btn-orange:hover { background: #fa8900; }
+    .prime-blue { color: #00a8e1; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Top Amazon Header -->
-  <header class="amz-dark text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-[1440px] mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg amz-orange flex items-center justify-center font-black text-lg shadow">a</div>
-        <div>
-          <h1 class="text-base font-bold tracking-tight text-white">Amazon AI Sales Agent</h1>
-          <p class="text-xs text-slate-300">Amazon Business • Prime • Electronics Catalog • Follow-ups • BI &amp; Evals</p>
+  <!-- Authentic Amazon Top Navigation Bar -->
+  <header class="sticky top-0 z-40 shadow-md">
+    <div class="amz-nav text-white px-4 py-2.5">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Location -->
+        <div class="flex items-center gap-4">
+          <a href="#" onclick="switchTab('agent'); return false;" class="flex items-end gap-1 group">
+            <span class="text-2xl font-extrabold tracking-tight leading-none text-white">amazon<span class="text-[#ff9900] text-sm font-bold">.in</span></span>
+            <span class="text-[10px] uppercase tracking-wider font-bold text-[#ff9900] border border-[#ff9900]/50 px-1.5 py-0.5 rounded ml-1">Business AI</span>
+          </a>
+          <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-300 leading-tight">
+            <span class="text-base">📍</span>
+            <div>
+              <div class="text-[10px] text-slate-400">Delivering to Bengaluru 560001</div>
+              <div class="font-bold text-white">Pan-India GST Fulfillment</div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span id="status-gemini" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 font-medium">Gemini: checking</span>
-        <span id="status-groq" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 font-medium">Groq: checking</span>
+        <!-- Working Amazon Search Bar -->
+        <form onsubmit="handleSearchSubmit(event)" class="flex-1 max-w-xl flex min-w-[240px]">
+          <select id="search-cat" onchange="filterCatalog()" class="bg-[#e6e6e6] text-slate-800 text-xs px-2.5 py-2 rounded-l-md border-r border-slate-300 focus:outline-none">
+            <option value="all">All</option>
+            <option value="laptops">Laptops</option>
+            <option value="peripherals">Audio &amp; Monitors</option>
+            <option value="devices">Amazon Devices</option>
+            <option value="plans">Business Prime &amp; FBA</option>
+          </select>
+          <input id="catalog-search" oninput="filterCatalog()" type="text" placeholder="Search MacBook Air, ThinkPad, Sony XM5, Prime — or press Enter to ask AI..." class="flex-1 bg-white text-slate-900 text-sm px-3 py-2 focus:outline-none" />
+          <button type="submit" class="bg-[#febd69] hover:bg-[#f3a847] text-slate-900 px-4 py-2 rounded-r-md font-bold text-sm" title="Search catalog or ask AI">🔍</button>
+        </form>
 
-        <label class="flex items-center gap-2 text-xs bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-lg cursor-pointer hover:border-amber-400 transition">
-          <input type="checkbox" id="toggle-fail-sim" class="accent-amber-400" onchange="toggleFailSim()" />
-          <span class="text-amber-300 font-medium">Simulate Outage</span>
-        </label>
+        <!-- Right Utility Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <span id="status-gemini" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 font-medium">Gemini: checking</span>
+          <span id="status-groq" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">Groq: checking</span>
 
-        <button onclick="openKeyModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-medium">
-          API Keys
-        </button>
+          <label class="flex items-center gap-1.5 bg-[#232f3e] border border-slate-600 px-2.5 py-1.5 rounded cursor-pointer hover:border-[#ff9900]">
+            <input type="checkbox" id="toggle-fail-sim" class="accent-[#ff9900]" onchange="toggleFailSim()" />
+            <span class="text-amber-300 font-medium">Simulate Outage</span>
+          </label>
+
+          <button onclick="openKeyModal()" class="px-2.5 py-1.5 rounded bg-[#232f3e] hover:bg-slate-700 border border-slate-600 text-white font-medium">
+            API Keys
+          </button>
+
+          <button onclick="askAboutCart()" class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#232f3e] hover:border-[#ff9900] border border-transparent font-bold text-white" title="Review items in Quote Cart with AI">
+            🛒 <span class="text-[#ff9900]" id="cart-count">0</span> <span class="hidden lg:inline">Quote</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="bg-white border-b border-slate-200 text-slate-700">
-      <div class="max-w-[1440px] mx-auto px-5 flex flex-wrap gap-2">
-        <button onclick="switchTab('agent')" id="tab-btn-agent" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-amber-500 text-slate-900">
-          1. Live Sales Agent
-        </button>
-        <button onclick="switchTab('followups')" id="tab-btn-followups" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
-          2. Autonomous Follow-ups
-        </button>
-        <button onclick="switchTab('bi')" id="tab-btn-bi" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
-          3. BI &amp; Daily Reports
-        </button>
-        <button onclick="switchTab('evals')" id="tab-btn-evals" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
-          4. AI Evals &amp; Benchmarks
-        </button>
+    <!-- Amazon Secondary Sub-Nav (Tabs + Category Shortcuts) -->
+    <div class="amz-subnav text-white px-4">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-1">
+          <button onclick="switchTab('agent')" id="tab-btn-agent" class="tab-btn px-3.5 py-2.5 font-bold border-b-2 border-[#ff9900] text-white">
+            Storefront &amp; AI Sales Agent
+          </button>
+          <button onclick="switchTab('followups')" id="tab-btn-followups" class="tab-btn px-3.5 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white">
+            Autonomous Follow-ups
+          </button>
+          <button onclick="switchTab('bi')" id="tab-btn-bi" class="tab-btn px-3.5 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white">
+            BI &amp; Daily Reports
+          </button>
+          <button onclick="switchTab('evals')" id="tab-btn-evals" class="tab-btn px-3.5 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white">
+            AI Evals &amp; Benchmarks
+          </button>
+        </div>
+        <div class="hidden xl:flex items-center gap-4 text-xs text-slate-300">
+          <button onclick="quickCategory('laptops')" class="hover:text-[#ff9900]">Business Laptops</button>
+          <button onclick="quickCategory('peripherals')" class="hover:text-[#ff9900]">Audio &amp; Monitors</button>
+          <button onclick="quickCategory('devices')" class="hover:text-[#ff9900]">Echo &amp; Kindle</button>
+          <button onclick="quickCategory('plans')" class="hover:text-[#ff9900]">Business Prime &amp; FBA</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-[1440px] w-full mx-auto px-5 py-6 flex-1">
-    <!-- TAB 1: LIVE SALES AGENT -->
-    <section id="tab-agent" class="space-y-5">
-      <div class="card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">Demo Scenarios</span>
-          <span class="text-xs text-slate-500 hidden sm:inline">Click any scenario to test the live Amazon AI Sales Agent:</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="runScenario('undecided')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">1. Undecided Buyer</button>
-          <button onclick="runScenario('competitor')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">2. vs Flipkart / Croma</button>
-          <button onclick="runScenario('discount')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">3. Discount Refusal (&lt;5L)</button>
-          <button onclick="runScenario('returning')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">4. Returning Customer</button>
-          <button onclick="runScenario('contradiction')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">5. Contradictory Info</button>
-          <button onclick="runScenario('failure')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition">6. Failover Recovery</button>
-          <button onclick="runScenario('optout')" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium transition">7. Opt-Out</button>
+  <main class="max-w-[1440px] w-full mx-auto px-4 py-4 flex-1">
+    <!-- TAB 1: REALISTIC AMAZON STOREFRONT + DOCKED AI SALES SPECIALIST -->
+    <section id="tab-agent" class="space-y-4">
+      <!-- Amazon Promotional Hero + Mandatory Demo Scenarios Strip -->
+      <div class="rounded-xl overflow-hidden bg-gradient-to-r from-[#131921] via-[#232f3e] to-[#1a365d] text-white p-4 sm:p-5 shadow">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-[#ff9900] text-slate-900 px-2.5 py-0.5 rounded">
+              Amazon Business Savings Event
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold mt-1.5">Save up to 18% with GST Input Tax Credit + 5% Bulk Quantity Discounts</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Browse verified Amazon products below, add items to your Quote Cart, or test all 7 FDE demo scenarios with our AI Sales Specialist.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 lg:max-w-xl lg:justify-end">
+            <button onclick="runScenario('undecided')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">1. Undecided Buyer</button>
+            <button onclick="runScenario('competitor')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">2. vs Flipkart / Croma</button>
+            <button onclick="runScenario('discount')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">3. Discount Refusal (&lt;5L)</button>
+            <button onclick="runScenario('returning')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">4. Returning Buyer</button>
+            <button onclick="runScenario('contradiction')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">5. Contradictory Info</button>
+            <button onclick="runScenario('failure')" class="text-[11px] px-2.5 py-1.5 rounded bg-amber-500/20 hover:bg-amber-400 hover:text-slate-900 text-amber-200 border border-amber-400/40 font-medium transition">6. Failover Recovery</button>
+            <button onclick="runScenario('optout')" class="text-[11px] px-2.5 py-1.5 rounded bg-rose-500/20 hover:bg-rose-400 hover:text-slate-900 text-rose-200 border border-rose-400/40 font-medium transition">7. Opt-Out</button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Left: Prospects -->
-        <div class="lg:col-span-3 card rounded-xl p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">CRM Prospects <span id="lead-count" class="text-xs font-normal text-slate-400"></span></h2>
-              <p class="text-[11px] text-slate-500">Pick a buyer to view history or chat</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="resetDemoData()" class="text-[11px] px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium" title="Restore clean 5 sample leads">Reset</button>
-              <button onclick="startNewLead()" class="text-xs px-2.5 py-1.5 rounded-lg amz-blue amz-blue-hover text-white font-semibold">+ New</button>
+      <!-- Main Storefront (Left 7 cols) + AI Sales Concierge & Live CRM (Right 5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Storefront Catalog Grid -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="card rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-700" id="catalog-status">Showing 8 verified Amazon &amp; Amazon Business offerings</div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="quickCategory('all')" class="cat-pill px-2.5 py-1 rounded-full bg-[#232f3e] text-white font-medium" data-cat="all">All</button>
+              <button onclick="quickCategory('laptops')" class="cat-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200" data-cat="laptops">Laptops</button>
+              <button onclick="quickCategory('peripherals')" class="cat-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200" data-cat="peripherals">Audio &amp; Monitors</button>
+              <button onclick="quickCategory('devices')" class="cat-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200" data-cat="devices">Devices</button>
+              <button onclick="quickCategory('plans')" class="cat-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200" data-cat="plans">Prime &amp; FBA</button>
             </div>
           </div>
-          <div id="lead-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1">
-            <div class="text-xs text-slate-400 py-6 text-center">Loading prospects...</div>
-          </div>
+
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Center: Chat -->
-        <div class="lg:col-span-6 card rounded-xl flex flex-col h-[68vh] min-h-[500px]">
-          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 rounded-t-xl">
-            <div>
-              <div id="chat-lead-title" class="text-sm font-bold text-slate-900">New Prospective Buyer</div>
-              <div id="chat-lead-sub" class="text-xs text-slate-500">Select a buyer or type a message below</div>
+        <!-- Right Panel: Docked Amazon AI Sales Specialist + Live Qualification -->
+        <div class="lg:col-span-5 space-y-3 lg:sticky lg:top-[116px]">
+          <div class="card rounded-xl flex flex-col h-[540px] shadow-sm overflow-hidden">
+            <!-- AI Assistant Header with Buyer Selector -->
+            <div class="bg-[#232f3e] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-[#ff9900] text-slate-900 font-black flex items-center justify-center text-sm">AI</div>
+                <div>
+                  <div class="text-sm font-bold leading-tight">Amazon AI Sales Specialist</div>
+                  <div id="chat-lead-sub" class="text-[11px] text-slate-300">Loading buyer context...</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="lead-select" onchange="onLeadSelectChange(this.value)" class="text-xs bg-[#131921] border border-slate-600 rounded px-2 py-1 text-white max-w-[145px]">
+                  <option>Loading...</option>
+                </select>
+                <button onclick="startNewLead()" class="text-[11px] px-2 py-1 rounded bg-[#ff9900] text-slate-900 font-bold" title="Start new buyer conversation">+New</button>
+                <button onclick="resetDemoData()" class="text-[11px] px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200" title="Reset to clean 5 sample buyers">Reset</button>
+              </div>
             </div>
-            <select id="chat-channel" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 font-medium">
-              <option value="web">Channel: Web Chat</option>
-              <option value="email">Channel: Email</option>
-              <option value="whatsapp">Channel: WhatsApp</option>
-            </select>
+
+            <!-- Messages Stream -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
+              <div class="text-center py-10 text-slate-400 text-xs">Loading conversation...</div>
+            </div>
+
+            <!-- Input Bar with Channel Toggle -->
+            <form onsubmit="sendChat(event)" class="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
+              <div class="flex gap-2">
+                <select id="chat-channel" class="text-xs bg-white border border-slate-300 rounded-lg px-2 py-2 text-slate-700 font-medium">
+                  <option value="web">Web</option>
+                  <option value="email">Email</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </select>
+                <input id="chat-input" type="text" placeholder="Ask about pricing, GST savings, bulk RFQ, or Flipkart..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#ff9900]/40 focus:border-[#ff9900]" />
+                <button id="send-btn" type="submit" class="px-4 py-2 rounded-lg amz-btn-orange font-bold text-xs sm:text-sm">Ask AI</button>
+              </div>
+            </form>
           </div>
 
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-white">
-            <div class="text-center py-10 text-slate-400 text-xs">Loading conversation...</div>
-          </div>
-
-          <form onsubmit="sendChat(event)" class="p-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl flex gap-2.5">
-            <input id="chat-input" type="text" placeholder="Ask about MacBook Air, Business Prime, GST ITC, bulk quotes, or compare with Flipkart..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
-            <button id="send-btn" type="submit" class="px-5 py-2.5 rounded-lg amz-orange hover:brightness-95 font-bold text-sm shadow-sm">Send</button>
-          </form>
-        </div>
-
-        <!-- Right: Qualification & Telemetry -->
-        <div class="lg:col-span-3 space-y-4">
-          <div class="card rounded-xl p-4 space-y-3">
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">Buyer Qualification</h2>
-              <p class="text-[11px] text-slate-500">Auto-extracted CRM &amp; ML conversion score</p>
+          <!-- Compact Live Qualification & AI Telemetry Cards -->
+          <div class="card rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Live Buyer Qualification &amp; Telemetry</h3>
+              <span id="lead-temp-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">warm</span>
             </div>
-            <div id="crm-panel" class="text-xs space-y-2.5 text-slate-700">
-              <p class="text-slate-400">Pick a buyer or send a message to inspect live qualification.</p>
+            <div id="crm-panel" class="text-xs space-y-2 text-slate-700">
+              <p class="text-slate-400">Select a buyer or ask a question above.</p>
             </div>
-          </div>
-
-          <div class="card rounded-xl p-4 space-y-2.5">
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">Last Turn AI Telemetry</h2>
-              <p class="text-[11px] text-slate-500">Model routing, latency &amp; tools executed</p>
-            </div>
-            <div id="telemetry-panel" class="text-xs space-y-2 text-slate-700">
-              <p class="text-slate-400">Run a turn to inspect AI routing &amp; tool calls.</p>
+            <div id="telemetry-panel" class="pt-2 border-t border-slate-100 text-xs text-slate-600">
+              <span class="text-slate-400">AI routing &amp; executed tools appear here after your next message.</span>
             </div>
           </div>
         </div>
@@ -149,7 +201,7 @@
     </section>
 
     <!-- TAB 2: AUTONOMOUS FOLLOW-UPS -->
-    <section id="tab-followups" class="hidden space-y-5">
+    <section id="tab-followups" class="hidden space-y-4">
       <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">Autonomous Follow-up Engine</h2>
@@ -162,7 +214,7 @@
             <option value="168">Horizon: Next 7 Days</option>
           </select>
           <button onclick="runFollowups(true)" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium">Preview (Dry Run)</button>
-          <button onclick="runFollowups(false)" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Execute Follow-up Cycle</button>
+          <button onclick="runFollowups(false)" class="text-xs px-4 py-2 rounded-lg amz-btn-orange font-bold shadow-sm">Execute Follow-up Cycle</button>
         </div>
       </div>
 
@@ -189,7 +241,7 @@
     </section>
 
     <!-- TAB 3: BI & DAILY REPORTS -->
-    <section id="tab-bi" class="hidden space-y-5">
+    <section id="tab-bi" class="hidden space-y-4">
       <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">Automated Business Intelligence &amp; Daily Management Reports</h2>
@@ -197,14 +249,14 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="loadBI()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 font-medium text-slate-800">Refresh Metrics</button>
-          <button onclick="generateDailyReport()" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Generate Daily Report</button>
+          <button onclick="generateDailyReport()" class="text-xs px-4 py-2 rounded-lg amz-btn-orange font-bold shadow-sm">Generate Daily Report</button>
           <a href="/api/reports/daily/latest.md" target="_blank" class="text-xs px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Download .MD</a>
         </div>
       </div>
 
       <div id="bi-kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card rounded-xl p-5 space-y-3" id="bi-product-demand"></div>
         <div class="card rounded-xl p-5 space-y-3" id="bi-objections"></div>
         <div class="card rounded-xl p-5 space-y-3" id="bi-recommendations"></div>
@@ -222,7 +274,7 @@
     </section>
 
     <!-- TAB 4: AI EVALS & BENCHMARKS -->
-    <section id="tab-evals" class="hidden space-y-5">
+    <section id="tab-evals" class="hidden space-y-4">
       <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">AI Evaluation Framework &amp; Model Benchmarking</h2>
@@ -230,7 +282,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="runBenchmarks()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 font-medium text-slate-800">Run Model Benchmarks</button>
-          <button onclick="runEvals()" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Run Full Eval Suite</button>
+          <button onclick="runEvals()" class="text-xs px-4 py-2 rounded-lg amz-btn-orange font-bold shadow-sm">Run Full Eval Suite</button>
         </div>
       </div>
 
@@ -264,14 +316,127 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeKeyModal()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium">Cancel</button>
-        <button onclick="saveKeys()" class="text-xs px-4 py-2 rounded-lg amz-blue text-white font-semibold">Save Keys</button>
+        <button onclick="saveKeys()" class="text-xs px-4 py-2 rounded-lg amz-btn-orange font-bold">Save Keys</button>
       </div>
     </div>
   </div>
 
   <script>
+    const CATALOG = [
+      { id: 'macbook-m3', cat: 'laptops', icon: '💻', badge: 'Amazon Choice', title: 'Apple MacBook Air 13" M3 (16GB / 256GB SSD)', rating: '4.9', reviews: '3,120', price: 99900, mrp: 114900, gstNet: 84661, spec: 'GST Invoice • 1-Day Prime • 5% Qty Discount (5+ units)' },
+      { id: 'thinkpad-e14', cat: 'laptops', icon: '🖥️', badge: 'Best Seller', title: 'Lenovo ThinkPad E14 / Dell Business Laptop (i5 / 16GB / 512GB)', rating: '4.7', reviews: '1,840', price: 58000, mrp: 72990, gstNet: 49153, spec: 'Pan-India Remote Hire Delivery • 18% GST ITC Eligible' },
+      { id: 'sony-xm5', cat: 'peripherals', icon: '🎧', badge: 'Top Rated', title: 'Sony WH-1000XM5 Wireless Active Noise Cancelling Headphones', rating: '4.8', reviews: '4,510', price: 26990, mrp: 34990, gstNet: 22873, spec: 'Corporate Gifting Favorite • 5% Bulk Qty Discount' },
+      { id: 'samsung-qhd', cat: 'peripherals', icon: '🖥️', badge: 'Office Pick', title: 'Samsung 27" QHD Ergonomic Business Monitor (Height Adjustable)', rating: '4.6', reviews: '980', price: 22500, mrp: 29500, gstNet: 19068, spec: 'Dual-Monitor Engineering Setup • GST Tax Invoice' },
+      { id: 'kindle-pw', cat: 'devices', icon: '📖', badge: 'Amazon Device', title: 'Kindle Paperwhite (16GB, 6.8" Glare-Free Display)', rating: '4.8', reviews: '9,240', price: 16999, mrp: 18999, gstNet: 14406, spec: 'Weeks of Battery • Prime 1-Day Delivery' },
+      { id: 'echo-show8', cat: 'devices', icon: '🔊', badge: 'Amazon Device', title: 'Echo Show 8 (Smart Display with Alexa for Conference / Home)', rating: '4.5', reviews: '2,760', price: 13999, mrp: 16499, gstNet: 11864, spec: 'Smart Office & Meeting Room Ready' },
+      { id: 'biz-prime', cat: 'plans', icon: '🏢', badge: 'Business Plan', title: 'Amazon Business Prime Essentials (Up to 3 Users / Year)', rating: '4.9', reviews: '5,400', price: 2999, mrp: 4999, gstNet: 2542, spec: 'Free 1-2 Day Delivery • Guided Buying • Spend Analytics' },
+      { id: 'fba-seller', cat: 'plans', icon: '📦', badge: 'For Sellers', title: 'Sell on Amazon + Fulfillment by Amazon (FBA) Starter Stack', rating: '4.7', reviews: '4,120', price: 0, mrp: 0, gstNet: 0, spec: 'Instant Prime Badge • Pan-India Warehouse Storage (2%-15% Referral)' },
+    ];
+
+    let activeCategory = 'all';
+    let quoteCart = [];
     let currentLeadId = null;
     let currentLeadMeta = {};
+
+    function renderCatalog() {
+      const q = (document.getElementById('catalog-search').value || '').trim().toLowerCase();
+      const filtered = CATALOG.filter(item => {
+        const catOk = activeCategory === 'all' || item.cat === activeCategory;
+        const textOk = !q || item.title.toLowerCase().includes(q) || item.spec.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+      document.getElementById('catalog-status').textContent = `Showing ${filtered.length} of ${CATALOG.length} Amazon & Business offerings`;
+      const grid = document.getElementById('catalog-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full card rounded-lg p-6 text-center text-xs text-slate-500">No catalog items matched "${escapeHtml(q)}". Press Enter in the top search bar to ask the Amazon AI Sales Specialist directly!</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(p => {
+        const priceHtml = p.price > 0
+          ? `<div class="flex items-baseline gap-2 mt-1.5">
+               <span class="text-lg font-bold text-[#0f1111]">₹${p.price.toLocaleString('en-IN')}</span>
+               <span class="text-xs text-slate-400 line-through">₹${p.mrp.toLocaleString('en-IN')}</span>
+               <span class="text-[11px] font-bold text-emerald-700">₹${p.gstNet.toLocaleString('en-IN')} w/ GST ITC</span>
+             </div>`
+          : `<div class="mt-1.5 text-sm font-bold text-emerald-700">₹0 Onboarding • Pay-per-Sale FBA</div>`;
+        return `
+          <div class="card rounded-lg p-3.5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#232f3e] text-white">${p.badge}</span>
+                <span class="text-xs font-bold prime-blue">✓prime</span>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-14 h-14 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-3xl shrink-0">${p.icon}</div>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-semibold text-[#0f1111] leading-snug line-clamp-2">${p.title}</h3>
+                  <div class="text-[11px] text-amber-600 font-semibold mt-0.5">★★★★★ <span class="text-slate-500 font-normal">${p.rating} (${p.reviews})</span></div>
+                </div>
+              </div>
+              ${priceHtml}
+              <p class="text-[11px] text-slate-600 mt-1.5">${p.spec}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100">
+              <button onclick="addToCart('${p.id}')" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-yellow font-semibold">Add to Quote</button>
+              <button onclick="askAboutProduct('${p.id}')" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-orange font-semibold">Ask AI</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function quickCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('search-cat').value = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `cat-pill px-2.5 py-1 rounded-full font-medium ${active ? 'bg-[#232f3e] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      switchTab('agent');
+      renderCatalog();
+    }
+
+    function filterCatalog() {
+      activeCategory = document.getElementById('search-cat').value;
+      renderCatalog();
+    }
+
+    async function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('catalog-search').value.trim();
+      filterCatalog();
+      if (q) {
+        switchTab('agent');
+        await sendChat(null, { message: `Tell me pricing, GST savings, and delivery details for: ${q}` });
+      }
+    }
+
+    function addToCart(id) {
+      const item = CATALOG.find(x => x.id === id);
+      if (!item) return;
+      quoteCart.push(item);
+      document.getElementById('cart-count').textContent = String(quoteCart.length);
+    }
+
+    async function askAboutProduct(id) {
+      const item = CATALOG.find(x => x.id === id);
+      if (!item) return;
+      await sendChat(null, {
+        message: `I'm interested in ${item.title} (listed ₹${item.price.toLocaleString('en-IN')}). What Business GST savings, quantity discounts, and delivery SLA apply?`,
+      });
+    }
+
+    async function askAboutCart() {
+      switchTab('agent');
+      if (!quoteCart.length) {
+        await sendChat(null, { message: "Can you recommend an Amazon Business starter hardware + Prime bundle for a 5-person team?" });
+        return;
+      }
+      const total = quoteCart.reduce((acc, x) => acc + x.price, 0);
+      const names = quoteCart.map(x => x.title).join(', ');
+      await sendChat(null, {
+        message: `Please calculate a quote with GST Input Tax Credit and bulk eligibility for my Quote Cart (${quoteCart.length} items, ₹${total.toLocaleString('en-IN')}): ${names}.`,
+      });
+    }
 
     async function api(path, opts = {}) {
       const res = await fetch(path, {
@@ -286,11 +451,11 @@
       ['agent', 'followups', 'bi', 'evals'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
-        btn.classList.toggle('border-amber-500', t === tab);
-        btn.classList.toggle('text-slate-900', t === tab);
-        btn.classList.toggle('font-semibold', t === tab);
+        btn.classList.toggle('border-[#ff9900]', t === tab);
+        btn.classList.toggle('text-white', t === tab);
+        btn.classList.toggle('font-bold', t === tab);
         btn.classList.toggle('border-transparent', t !== tab);
-        btn.classList.toggle('text-slate-500', t !== tab);
+        btn.classList.toggle('text-slate-300', t !== tab);
       });
       if (tab === 'followups') loadFollowups();
       if (tab === 'bi') loadBI();
@@ -302,9 +467,9 @@
       const g = document.getElementById('status-gemini');
       const q = document.getElementById('status-groq');
       g.textContent = h.gemini_configured ? 'Gemini: Live' : 'Gemini: Local Fallback';
-      g.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.gemini_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
+      g.className = `px-2.5 py-1 rounded-full border font-medium ${h.gemini_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
       q.textContent = h.groq_configured ? 'Groq: Live' : 'Groq: Optional Key';
-      q.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.groq_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
+      q.className = `hidden sm:inline-block px-2.5 py-1 rounded-full border font-medium ${h.groq_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
       document.getElementById('toggle-fail-sim').checked = !!h.simulate_primary_failure;
     }
 
@@ -330,31 +495,15 @@
 
     async function loadLeads() {
       const leads = await api('/api/leads');
-      document.getElementById('lead-count').textContent = `(${leads.length})`;
-      const wrap = document.getElementById('lead-list');
-      wrap.innerHTML = leads.map(l => {
-        const active = l.id === currentLeadId;
-        const badgeColor = l.status === 'converted'
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : l.status === 'escalated'
-          ? 'bg-amber-50 text-amber-700 border-amber-200'
-          : l.opted_out
-          ? 'bg-rose-50 text-rose-700 border-rose-200'
-          : 'bg-blue-50 text-blue-700 border-blue-200';
-        const gmv = l.monthly_gmv_inr ? `₹${(l.monthly_gmv_inr / 100000).toFixed(1)}L` : 'Budget TBD';
-        const subLabel = l.company || l.business_type || l.email;
-        return `
-          <button data-lead-id="${l.id}" onclick="selectLead('${l.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-amber-50/70 border-amber-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(l.name)}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badgeColor}">${l.lead_temperature}</span>
-            </div>
-            <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(subLabel)} • ${gmv}</div>
-            <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(l.disposition)}</div>
-          </button>`;
+      const sel = document.getElementById('lead-select');
+      sel.innerHTML = leads.map(l => {
+        const gmv = l.monthly_gmv_inr ? `₹${(l.monthly_gmv_inr / 100000).toFixed(1)}L` : 'New';
+        return `<option value="${l.id}" ${l.id === currentLeadId ? 'selected' : ''}>${escapeHtml(l.name)} (${gmv})</option>`;
       }).join('');
-      const activeBtn = wrap.querySelector(`[data-lead-id="${currentLeadId}"]`);
-      if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+
+    async function onLeadSelectChange(leadId) {
+      if (leadId) await selectLead(leadId);
     }
 
     async function resetDemoData() {
@@ -362,38 +511,35 @@
       currentLeadId = 'lead_b2b_ananya';
       await loadLeads();
       await selectLead('lead_b2b_ananya');
-      document.getElementById('telemetry-panel').innerHTML = '<p class="text-slate-400">Demo reset complete. Run a turn to inspect AI telemetry.</p>';
+      document.getElementById('telemetry-panel').innerHTML = '<span class="text-slate-400">Demo reset complete (5 clean buyers).</span>';
     }
 
     function startNewLead() {
       currentLeadId = null;
-      currentLeadMeta = { name: 'New Prospect', email: null };
-      document.getElementById('chat-lead-title').textContent = 'New Prospective Buyer';
-      document.getElementById('chat-lead-sub').textContent = 'Start typing below to qualify a new buyer';
+      currentLeadMeta = { name: 'New Buyer', email: null };
+      document.getElementById('chat-lead-sub').textContent = 'New Buyer • Ready to qualify';
       document.getElementById('chat-messages').innerHTML = `
         <div class="text-center py-10 text-slate-400 text-xs">
-          Type a message below or click any <b>Demo Scenario</b> button above to watch the Amazon AI Sales Agent in action.
+          Ask about any Amazon product on the left or click a <b>Demo Scenario</b> button above!
         </div>`;
-      document.getElementById('crm-panel').innerHTML = '<p class="text-slate-400">New conversation started.</p>';
-      loadLeads();
+      document.getElementById('crm-panel').innerHTML = '<p class="text-slate-400">New buyer session started.</p>';
     }
 
     async function selectLead(leadId) {
       const data = await api(`/api/leads/${leadId}`);
       currentLeadId = leadId;
       currentLeadMeta = data.lead;
-      document.getElementById('chat-lead-title').textContent = `${data.lead.name}${data.lead.company ? ' — ' + data.lead.company : ''}`;
-      document.getElementById('chat-lead-sub').textContent = `${data.lead.email} • Preferred: ${data.lead.preferred_channel}`;
+      document.getElementById('chat-lead-sub').textContent = `${data.lead.name}${data.lead.company ? ' (' + data.lead.company + ')' : ''} • ${data.lead.preferred_channel}`;
       renderMessages(data.messages);
       renderCRM(data.lead);
-      loadLeads();
+      await loadLeads();
     }
 
     function formatMarkdown(text) {
       let safe = escapeHtml(text || '');
       safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-950">$1</strong>');
       safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-blue-700 font-mono text-xs">$1</code>');
-      safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="underline text-blue-600 break-all">$1</a>');
+      safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="underline text-blue-700 break-all">$1</a>');
       return safe;
     }
 
@@ -407,10 +553,10 @@
         const isUser = m.role === 'user';
         return `
           <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm ${isUser ? 'amz-blue text-white shadow-sm' : 'bg-slate-100 border border-slate-200 text-slate-800'}">
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm ${isUser ? 'bg-[#232f3e] text-white shadow-sm' : 'bg-[#f7f8fa] border border-slate-200 text-slate-800'}">
               <div class="whitespace-pre-wrap leading-relaxed">${isUser ? escapeHtml(m.content) : formatMarkdown(m.content)}</div>
               ${!isUser ? `
-                <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between gap-3 text-[10px] text-slate-500">
+                <div class="mt-1.5 pt-1.5 border-t border-slate-200 flex items-center justify-between gap-2 text-[10px] text-slate-500">
                   <span>${m.model_used || 'agent'} • ${m.latency_ms || 0} ms ${m.fallback_triggered ? '• <b class="text-amber-600">FAILOVER</b>' : ''}</span>
                   <div class="flex gap-2">
                     <button onclick="sendFeedback(${m.id}, 5)" class="hover:scale-110 transition" title="Good response">👍</button>
@@ -426,42 +572,36 @@
 
     function renderCRM(lead) {
       const pct = Math.round((lead.conversion_probability || 0) * 100);
-      const budget = lead.monthly_gmv_inr ? `₹${(lead.monthly_gmv_inr / 100000).toFixed(1)}L` : 'Not shared yet';
+      const budget = lead.monthly_gmv_inr ? `₹${(lead.monthly_gmv_inr / 100000).toFixed(1)}L` : 'TBD';
+      const pill = document.getElementById('lead-temp-pill');
+      pill.textContent = `${pct}% (${lead.lead_temperature})`;
+      pill.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${lead.lead_temperature === 'hot' ? 'bg-emerald-100 text-emerald-800' : lead.lead_temperature === 'warm' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}`;
+
       document.getElementById('crm-panel').innerHTML = `
-        <div class="grid grid-cols-2 gap-y-2 text-xs">
-          <span class="text-slate-500">Status</span><span class="font-semibold text-slate-900 text-right">${escapeHtml(lead.disposition)}</span>
-          <span class="text-slate-500">Segment</span><span class="text-slate-800 text-right">${escapeHtml(lead.business_type || 'Pending')}</span>
-          <span class="text-slate-500">Order Budget</span><span class="font-semibold text-emerald-700 text-right">${budget}</span>
-          <span class="text-slate-500">Comparing</span><span class="text-slate-800 text-right">${escapeHtml(lead.current_provider || 'None')}</span>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <div><span class="text-slate-500">Disposition:</span> <b class="text-slate-900">${escapeHtml(lead.disposition)}</b></div>
+          <div><span class="text-slate-500">Budget:</span> <b class="text-emerald-700">${budget}</b></div>
+          <div><span class="text-slate-500">Segment:</span> ${escapeHtml(lead.business_type || 'Pending')}</div>
+          <div><span class="text-slate-500">Comparing:</span> ${escapeHtml(lead.current_provider || 'None')}</div>
         </div>
-        <div class="pt-1">
-          <div class="flex justify-between mb-1"><span class="text-slate-500">Conversion Likelihood</span><span class="font-bold text-blue-700">${pct}% (${lead.lead_temperature})</span></div>
-          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="h-full amz-orange rounded-full transition-all" style="width:${pct}%"></div></div>
-        </div>
-        <div>
-          <span class="text-slate-500 block mb-1.5">Recommended Amazon Stack</span>
-          <div class="flex flex-wrap gap-1.5">${(lead.recommended_products || []).map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-medium">${escapeHtml(p)}</span>`).join('') || '<span class="text-slate-400">TBD</span>'}</div>
-        </div>
-        ${lead.onboarding_link ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 break-all"><b>Checkout Link:</b> ${escapeHtml(lead.onboarding_link)}</div>` : ''}
-        ${lead.callback_slot ? `<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800"><b>Callback Booked:</b> ${escapeHtml(lead.callback_slot)}</div>` : ''}
-        ${lead.escalated_to_human ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><b>Escalated to Amazon AM:</b> ${escapeHtml(lead.escalation_reason)}</div>` : ''}
-        ${lead.opted_out ? `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-semibold">OPTED OUT — Do Not Contact enforced</div>` : ''}
-        ${(lead.contradictions || []).length ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900"><b>Contradiction Detected:</b> ${escapeHtml(lead.contradictions.join('; '))}</div>` : ''}
+        <div class="flex flex-wrap gap-1 pt-1">${(lead.recommended_products || []).map(p => `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-medium">${escapeHtml(p)}</span>`).join('')}</div>
+        ${lead.onboarding_link ? `<div class="p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] break-all"><b>Checkout Link:</b> ${escapeHtml(lead.onboarding_link)}</div>` : ''}
+        ${lead.callback_slot ? `<div class="p-2 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[11px]"><b>Callback:</b> ${escapeHtml(lead.callback_slot)}</div>` : ''}
+        ${lead.escalated_to_human ? `<div class="p-2 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[11px]"><b>Escalated AM:</b> ${escapeHtml(lead.escalation_reason)}</div>` : ''}
+        ${lead.opted_out ? `<div class="p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">OPTED OUT — Do Not Contact enforced</div>` : ''}
+        ${(lead.contradictions || []).length ? `<div class="p-2 rounded bg-amber-50 border border-amber-300 text-amber-900 text-[11px]"><b>Contradiction:</b> ${escapeHtml(lead.contradictions.join('; '))}</div>` : ''}
       `;
     }
 
     function renderTelemetry(resp) {
       document.getElementById('telemetry-panel').innerHTML = `
-        <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 text-xs">
-          <span class="text-slate-500">Model Used</span><span class="font-mono text-[11px] text-slate-900 text-right break-all">${escapeHtml(resp.model_used)}</span>
-          <span class="text-slate-500">Intent</span><span class="text-slate-800 text-right">${escapeHtml(resp.intent)}</span>
-          <span class="text-slate-500">Sentiment</span><span class="text-slate-800 text-right">${escapeHtml(resp.sentiment)}</span>
-          <span class="text-slate-500">Failover</span><span class="text-right ${resp.fallback_triggered ? 'text-amber-600 font-bold' : 'text-slate-700'}">${resp.fallback_triggered}</span>
-          <span class="text-slate-500">Latency / Cost</span><span class="text-slate-800 text-right">${resp.latency_ms} ms / $${resp.estimated_cost_usd}</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span><b>Model:</b> <code class="font-mono text-slate-900">${escapeHtml(resp.model_used)}</code> ${resp.fallback_triggered ? '<b class="text-amber-600">(FAILOVER)</b>' : ''}</span>
+          <span><b>Latency:</b> ${resp.latency_ms} ms • <b>Cost:</b> $${resp.estimated_cost_usd}</span>
         </div>
-        <details class="pt-1">
-          <summary class="cursor-pointer text-blue-700 font-medium hover:underline">Inspect Executed Tools (${resp.tool_actions.length})</summary>
-          <pre class="mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2 text-[10px] overflow-x-auto max-h-44 text-slate-700">${escapeHtml(JSON.stringify(resp.tool_actions, null, 2))}</pre>
+        <details class="mt-1.5">
+          <summary class="cursor-pointer text-[#007185] font-medium hover:underline">Inspect Executed Tools (${resp.tool_actions.length})</summary>
+          <pre class="mt-1.5 bg-slate-50 border border-slate-200 rounded p-2 text-[10px] overflow-x-auto max-h-36 text-slate-700">${escapeHtml(JSON.stringify(resp.tool_actions, null, 2))}</pre>
         </details>
       `;
     }
@@ -474,13 +614,13 @@
       input.value = '';
       const btn = document.getElementById('send-btn');
       btn.disabled = true;
-      btn.textContent = 'Thinking...';
+      btn.textContent = '...';
 
       const box = document.getElementById('chat-messages');
       if (box.querySelector('.text-center')) box.innerHTML = '';
       box.insertAdjacentHTML('beforeend', `
-        <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm amz-blue text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(message)}</div></div></div>
-        <div id="pending-ai-bubble" class="flex justify-start"><div class="rounded-2xl px-4 py-3 text-xs bg-slate-100 border border-slate-200 text-slate-500 animate-pulse">Amazon AI Specialist is checking catalog &amp; GST pricing...</div></div>
+        <div class="flex justify-end"><div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm bg-[#232f3e] text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(message)}</div></div></div>
+        <div id="pending-ai-bubble" class="flex justify-start"><div class="rounded-2xl px-3.5 py-2.5 text-xs bg-slate-100 border border-slate-200 text-slate-500 animate-pulse">Amazon AI Specialist is checking catalog &amp; GST pricing...</div></div>
       `);
       box.scrollTop = box.scrollHeight;
 
@@ -501,10 +641,10 @@
         renderTelemetry(resp);
       } catch (err) {
         const p = document.getElementById('pending-ai-bubble');
-        if (p) p.innerHTML = `<div class="rounded-2xl px-4 py-3 text-xs bg-rose-50 border border-rose-200 text-rose-700">Error: ${escapeHtml(err.message)}</div>`;
+        if (p) p.innerHTML = `<div class="rounded-2xl px-3.5 py-2.5 text-xs bg-rose-50 border border-rose-200 text-rose-700">Error: ${escapeHtml(err.message)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send';
+        btn.textContent = 'Ask AI';
       }
     }
 
@@ -628,7 +768,7 @@
         Object.entries(bi.product_demand).map(([k, v]) => `
           <div class="space-y-1 text-xs">
             <div class="flex justify-between"><span class="text-slate-700 font-medium">${escapeHtml(k)}</span><span class="font-bold text-blue-700">${v} ${v === 1 ? 'buyer' : 'buyers'}</span></div>
-            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full amz-orange rounded-full" style="width:${Math.round((v / maxProd) * 100)}%"></div></div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full bg-[#ff9900] rounded-full" style="width:${Math.round((v / maxProd) * 100)}%"></div></div>
           </div>`).join('');
 
       const maxObj = Math.max(1, ...Object.values(bi.top_objections));
@@ -775,8 +915,8 @@
     }
 
     (async () => {
+      renderCatalog();
       await loadHealth();
-      await loadLeads();
       await selectLead('lead_b2b_ananya');
     })();
   </script>
