@@ -103,26 +103,18 @@
   <main class="max-w-[1440px] w-full mx-auto px-4 py-4 flex-1">
     <!-- TAB 1: REALISTIC AMAZON STOREFRONT + DOCKED AI SALES SPECIALIST -->
     <section id="tab-agent" class="space-y-4">
-      <!-- Amazon Promotional Hero + Mandatory Demo Scenarios Strip -->
-      <div class="rounded-xl overflow-hidden bg-gradient-to-r from-[#131921] via-[#232f3e] to-[#1a365d] text-white p-4 sm:p-5 shadow">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-[#ff9900] text-slate-900 px-2.5 py-0.5 rounded">
-              Amazon Business Savings Event
-            </div>
-            <h2 class="text-lg sm:text-xl font-bold mt-1.5">Save up to 18% with GST Input Tax Credit + 5% Bulk Quantity Discounts</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Browse verified Amazon products below, add items to your Quote Cart, or test all 7 FDE demo scenarios with our AI Sales Specialist.</p>
+      <!-- Amazon Promotional Hero -->
+      <div class="rounded-xl overflow-hidden bg-gradient-to-r from-[#131921] via-[#232f3e] to-[#1a365d] text-white px-5 py-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-[#ff9900] text-slate-900 px-2.5 py-0.5 rounded">
+            Amazon Business Savings Event
           </div>
-          <div class="flex flex-wrap gap-1.5 lg:max-w-xl lg:justify-end">
-            <button onclick="runScenario('undecided')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">1. Undecided Buyer</button>
-            <button onclick="runScenario('competitor')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">2. vs Flipkart / Croma</button>
-            <button onclick="runScenario('discount')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">3. Discount Refusal (&lt;5L)</button>
-            <button onclick="runScenario('returning')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">4. Returning Buyer</button>
-            <button onclick="runScenario('contradiction')" class="text-[11px] px-2.5 py-1.5 rounded bg-white/10 hover:bg-[#ff9900] hover:text-slate-900 border border-white/20 font-medium transition">5. Contradictory Info</button>
-            <button onclick="runScenario('failure')" class="text-[11px] px-2.5 py-1.5 rounded bg-amber-500/20 hover:bg-amber-400 hover:text-slate-900 text-amber-200 border border-amber-400/40 font-medium transition">6. Failover Recovery</button>
-            <button onclick="runScenario('optout')" class="text-[11px] px-2.5 py-1.5 rounded bg-rose-500/20 hover:bg-rose-400 hover:text-slate-900 text-rose-200 border border-rose-400/40 font-medium transition">7. Opt-Out</button>
-          </div>
+          <h2 class="text-lg sm:text-xl font-bold mt-1.5">Save up to 18% with GST Input Tax Credit + 5% Bulk Quantity Discounts</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Browse verified Amazon products below, add items to your Quote Cart, or click <b>Ask AI</b> to jump straight to our AI Sales Specialist.</p>
         </div>
+        <button onclick="focusAiChat()" class="shrink-0 text-xs px-4 py-2 rounded-full amz-btn-orange font-bold shadow">
+          Jump to AI Assistant ↓
+        </button>
       </div>
 
       <!-- Main Storefront (Left 7 cols) + AI Sales Concierge & Live CRM (Right 5 cols) -->
@@ -143,9 +135,26 @@
           <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Right Panel: Docked Amazon AI Sales Specialist + Live Qualification -->
-        <div class="lg:col-span-5 space-y-3 lg:sticky lg:top-[116px]">
-          <div class="card rounded-xl flex flex-col h-[540px] shadow-sm overflow-hidden">
+        <!-- Right Panel: Demo Scenarios + Docked Amazon AI Sales Specialist + Live Qualification -->
+        <div id="ai-chat-panel" class="lg:col-span-5 space-y-3 lg:sticky lg:top-[116px] scroll-mt-28">
+          <!-- Mandatory Demo Scenarios Bar (Above AI Chat) -->
+          <div class="card rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Quick Demo Scenarios</span>
+              <span class="text-[10px] text-slate-500">1-click FDE test cases</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="runScenario('undecided')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#ff9900] hover:text-slate-900 border border-slate-200 font-medium transition">1. Undecided Buyer</button>
+              <button onclick="runScenario('competitor')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#ff9900] hover:text-slate-900 border border-slate-200 font-medium transition">2. vs Flipkart / Croma</button>
+              <button onclick="runScenario('discount')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#ff9900] hover:text-slate-900 border border-slate-200 font-medium transition">3. Discount Refusal (&lt;5L)</button>
+              <button onclick="runScenario('returning')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#ff9900] hover:text-slate-900 border border-slate-200 font-medium transition">4. Returning Buyer</button>
+              <button onclick="runScenario('contradiction')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#ff9900] hover:text-slate-900 border border-slate-200 font-medium transition">5. Contradictory Info</button>
+              <button onclick="runScenario('failure')" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-200 text-amber-900 border border-amber-200 font-medium transition">6. Failover Recovery</button>
+              <button onclick="runScenario('optout')" class="text-[11px] px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-200 text-rose-800 border border-rose-200 font-medium transition">7. Opt-Out</button>
+            </div>
+          </div>
+
+          <div id="ai-chat-card" class="card rounded-xl flex flex-col h-[500px] shadow-sm overflow-hidden transition-all">
             <!-- AI Assistant Header with Buyer Selector -->
             <div class="bg-[#232f3e] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -400,12 +409,25 @@
       renderCatalog();
     }
 
+    function focusAiChat() {
+      switchTab('agent');
+      const panel = document.getElementById('ai-chat-panel');
+      const card = document.getElementById('ai-chat-card');
+      const input = document.getElementById('chat-input');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (card) {
+        card.classList.add('ring-2', 'ring-[#ff9900]');
+        setTimeout(() => card.classList.remove('ring-2', 'ring-[#ff9900]'), 1600);
+      }
+      if (input) setTimeout(() => input.focus({ preventScroll: true }), 250);
+    }
+
     async function handleSearchSubmit(e) {
       e.preventDefault();
       const q = document.getElementById('catalog-search').value.trim();
       filterCatalog();
       if (q) {
-        switchTab('agent');
+        focusAiChat();
         await sendChat(null, { message: `Tell me pricing, GST savings, and delivery details for: ${q}` });
       }
     }
@@ -420,13 +442,14 @@
     async function askAboutProduct(id) {
       const item = CATALOG.find(x => x.id === id);
       if (!item) return;
+      focusAiChat();
       await sendChat(null, {
         message: `I'm interested in ${item.title} (listed ₹${item.price.toLocaleString('en-IN')}). What Business GST savings, quantity discounts, and delivery SLA apply?`,
       });
     }
 
     async function askAboutCart() {
-      switchTab('agent');
+      focusAiChat();
       if (!quoteCart.length) {
         await sendChat(null, { message: "Can you recommend an Amazon Business starter hardware + Prime bundle for a 5-person team?" });
         return;
