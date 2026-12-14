@@ -266,10 +266,17 @@
 
       <div id="bi-kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
 
+      <div id="bi-funnel-bar" class="card rounded-xl p-5 space-y-3"></div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card rounded-xl p-5 space-y-3" id="bi-product-demand"></div>
         <div class="card rounded-xl p-5 space-y-3" id="bi-objections"></div>
         <div class="card rounded-xl p-5 space-y-3" id="bi-recommendations"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 card rounded-xl p-5 overflow-x-auto" id="bi-leads-table"></div>
+        <div class="lg:col-span-4 card rounded-xl p-5 space-y-3" id="bi-improvement-queue"></div>
       </div>
 
       <div class="card rounded-xl p-5">
@@ -387,8 +394,8 @@
               <p class="text-[11px] text-slate-600 mt-1.5">${p.spec}</p>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100">
-              <button onclick="addToCart('${p.id}')" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-yellow font-semibold">Add to Quote</button>
-              <button onclick="askAboutProduct('${p.id}')" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-orange font-semibold">Ask AI</button>
+              <button onclick="addToCart('${p.id}', this)" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-yellow font-semibold transition">Add to Quote</button>
+              <button onclick="askAboutProduct('${p.id}')" class="text-[11px] py-1.5 px-2 rounded-full amz-btn-orange font-semibold transition">Ask AI</button>
             </div>
           </div>`;
       }).join('');
@@ -433,11 +440,20 @@
       }
     }
 
-    function addToCart(id) {
+    function addToCart(id, btnEl) {
       const item = CATALOG.find(x => x.id === id);
       if (!item) return;
       quoteCart.push(item);
       document.getElementById('cart-count').textContent = String(quoteCart.length);
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Added ✓';
+        btnEl.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-600');
+        }, 900);
+      }
     }
 
     async function askAboutProduct(id) {
@@ -687,6 +703,7 @@
     }
 
     async function runScenario(key) {
+      focusAiChat();
       if (key === 'undecided') {
         startNewLead();
         await sendChat(null, { name: 'Sneha Gupta', email: `sneha_${Date.now()}@startup.in`, message: "We are setting up a startup office for 4 engineers (~2.5 lakhs budget) and aren't sure if Amazon Business is worth setting up." });
@@ -746,7 +763,18 @@
       `).join('');
     }
 
+    let lastFollowupRes = null;
+    let lastFollowupDryRun = true;
+    let activeFuFilter = 'all';
+
+    function filterFollowupCards(filterKey) {
+      activeFuFilter = filterKey;
+      if (lastFollowupRes) renderFollowupSummary(lastFollowupRes, lastFollowupDryRun);
+    }
+
     function renderFollowupSummary(res, dryRun) {
+      lastFollowupRes = res;
+      lastFollowupDryRun = dryRun;
       document.getElementById('fu-kpis').innerHTML = `
         <div class="card rounded-xl p-3.5"><div class="text-[11px] text-slate-500">${dryRun ? 'Due to Follow Up' : 'Sent This Cycle'}</div><div class="text-xl font-bold text-emerald-600 mt-0.5">${res.followups_sent}</div></div>
         <div class="card rounded-xl p-3.5"><div class="text-[11px] text-slate-500">Opted Out (Skipped)</div><div class="text-xl font-bold text-rose-600 mt-0.5">${res.skipped_opt_out}</div></div>
@@ -762,25 +790,45 @@
         if (act === 'escalated') return 'bg-amber-50 text-amber-800 border-amber-200';
         return 'bg-slate-100 text-slate-600 border-slate-200';
       };
+
+      const filtered = (res.decisions || []).filter(d => {
+        if (activeFuFilter === 'all') return true;
+        if (activeFuFilter === 'send') return d.action === 'would_send' || d.action === 'followup_sent';
+        if (activeFuFilter === 'optout') return d.action === 'skipped_opt_out';
+        if (activeFuFilter === 'escalated') return d.action === 'escalated';
+        return !['would_send', 'followup_sent', 'skipped_opt_out', 'escalated'].includes(d.action);
+      });
+
+      const fBtn = (k, label) => `<button onclick="filterFollowupCards('${k}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium border ${activeFuFilter === k ? 'bg-[#232f3e] text-white border-[#232f3e]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${label}</button>`;
+
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="font-bold text-slate-900">${dryRun ? 'Live Preview (Dry Run — No Messages Sent Yet)' : 'Executed Follow-up Cycle Complete'}</div>
-          <span class="text-[11px] text-slate-500">Evaluated ${res.evaluated_leads} buyers</span>
+          <div>
+            <div class="font-bold text-slate-900">${dryRun ? 'Live Preview (Dry Run — No Messages Sent Yet)' : 'Executed Follow-up Cycle Complete'}</div>
+            <div class="text-[11px] text-slate-500">Showing ${filtered.length} of ${res.evaluated_leads} buyers</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${fBtn('all', 'All')}
+            ${fBtn('send', dryRun ? 'Would Send' : 'Sent')}
+            ${fBtn('optout', 'Opted Out')}
+            ${fBtn('escalated', 'Escalated')}
+            ${fBtn('other', 'Terminal / Other')}
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${res.decisions.map(d => `
+          ${filtered.map(d => `
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="font-bold text-slate-900">${escapeHtml(d.name)}</div>
-                  <div class="text-[10px] text-slate-400">${escapeHtml(d.email || d.lead_id)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(d.email || d.lead_id)}${d.channel ? ' • ' + escapeHtml(d.channel.toUpperCase()) : ''}</div>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${pillStyle(d.action)}">${escapeHtml(d.action.replace('_', ' '))}</span>
               </div>
               <div class="text-[11px] text-slate-600">${escapeHtml(d.reason)}</div>
               ${d.message ? `<div class="p-2 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-800 italic">"${escapeHtml(d.message)}"</div>` : ''}
             </div>
-          `).join('')}
+          `).join('') || '<p class="text-xs text-slate-400 col-span-full py-2">No buyers in this filter category.</p>'}
         </div>
       `;
     }
@@ -851,6 +899,32 @@
         </div>
       `).join('');
 
+      const tot = Math.max(1, f.total_leads);
+      const stages = [
+        ['Ingested', f.total_leads, 'bg-[#232f3e]'],
+        ['Qualified', f.qualified_leads, 'bg-[#146eb4]'],
+        ['Converted', f.converted_leads, 'bg-emerald-600'],
+        ['Escalated RFQ', f.escalated_leads, 'bg-amber-500'],
+        ['Active Nurture', f.active_nurture, 'bg-sky-500'],
+        ['Opted Out', f.opted_out, 'bg-rose-500'],
+      ];
+      document.getElementById('bi-funnel-bar').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">Sales Funnel Stage Pipeline</h3>
+          <span class="text-xs text-slate-500">P95 Latency: <b>${ai.p95_latency_ms} ms</b> • Total Tokens: <b>${ai.total_tokens.toLocaleString()}</b> • Cost / Conversion: <b>$${ai.cost_per_conversion_usd}</b></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          ${stages.map(([name, cnt, barCls]) => {
+            const pct = Math.round((cnt / tot) * 100);
+            return `
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="flex justify-between text-xs font-semibold text-slate-700"><span>${name}</span><span>${cnt} (${pct}%)</span></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-2"><div class="h-full ${barCls} rounded-full" style="width:${pct}%"></div></div>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+
       const maxProd = Math.max(1, ...Object.values(bi.product_demand));
       document.getElementById('bi-product-demand').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Catalog &amp; Plan Demand</h3>` +
         Object.entries(bi.product_demand).map(([k, v]) => `
@@ -869,6 +943,39 @@
 
       document.getElementById('bi-recommendations').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Actionable Insights</h3>` +
         bi.recommendations.map(r => `<div class="text-xs p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-slate-800 leading-relaxed">${escapeHtml(r)}</div>`).join('');
+
+      document.getElementById('bi-leads-table').innerHTML = `
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Buyer Dispositions &amp; Interaction Summaries</h3>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200 bg-slate-50">
+            <tr><th class="py-2 px-2.5">Buyer</th><th class="py-2 px-2.5">Budget</th><th class="py-2 px-2.5">Conv %</th><th class="py-2 px-2.5">Disposition</th><th class="py-2 px-2.5">Summary</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${(bi.lead_summaries || []).map(l => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(l.name)}<div class="text-[10px] font-normal text-slate-500">${escapeHtml(l.business_type || l.company || '')}</div></td>
+                <td class="py-2.5 px-2.5 whitespace-nowrap text-emerald-700 font-medium">${l.monthly_gmv_inr ? '₹' + (l.monthly_gmv_inr / 100000).toFixed(1) + 'L' : 'TBD'}</td>
+                <td class="py-2.5 px-2.5 whitespace-nowrap font-bold text-blue-700">${Math.round((l.conversion_probability || 0) * 100)}%</td>
+                <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-semibold">${escapeHtml(l.disposition)}</span></td>
+                <td class="py-2.5 px-2.5 text-slate-600 max-w-sm">${escapeHtml(l.summary || '')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      const imp = bi.improvement_queue || [];
+      document.getElementById('bi-improvement-queue').innerHTML = `
+        <h3 class="text-sm font-bold text-slate-900">Human Feedback Improvement Queue</h3>
+        <p class="text-[11px] text-slate-500">AI responses flagged with 👎 in chat appear here for prompt/KB updates.</p>
+        ${imp.length ? imp.map(item => `
+          <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs space-y-1">
+            <div class="font-bold text-rose-800">Turn #${item.id} • Rating ${item.human_rating}/5</div>
+            <div class="text-slate-700"><b>Correction:</b> ${escapeHtml(item.correction_note || 'Flagged')}</div>
+            <div class="text-slate-500 truncate">${escapeHtml(item.content)}</div>
+          </div>
+        `).join('') : '<div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500">No flagged interactions yet — click 👎 on any chat reply to test the continuous improvement queue.</div>'}
+      `;
 
       if (reports.length) {
         document.getElementById('daily-report-preview').innerHTML = renderReportHtml(reports[0].summary_markdown);
@@ -923,7 +1030,12 @@
                 <td class="py-2.5 px-3 whitespace-nowrap">${c.hallucination_detected ? 'YES' : '0%'}</td>
                 <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(c.model_used)}${c.fallback_triggered ? ' (failover)' : ''}</td>
                 <td class="py-2.5 px-3 whitespace-nowrap">${c.latency_ms} ms</td>
-                <td class="py-2.5 px-3 text-slate-500 max-w-sm truncate" title="${escapeHtml(c.reply_preview)}">${escapeHtml(c.reply_preview)}</td>
+                <td class="py-2.5 px-3 text-slate-600 max-w-md">
+                  <details>
+                    <summary class="cursor-pointer truncate max-w-xs hover:text-blue-700">${escapeHtml(c.reply_preview)}</summary>
+                    <div class="mt-1.5 p-2 rounded bg-slate-50 border border-slate-200 text-[11px] whitespace-pre-wrap text-slate-800">${escapeHtml(c.reply_preview)}</div>
+                  </details>
+                </td>
               </tr>
             `).join('')}
           </tbody>
