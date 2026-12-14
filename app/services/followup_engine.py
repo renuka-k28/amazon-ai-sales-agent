@@ -24,29 +24,31 @@ def _parse_iso(ts: str | None) -> datetime | None:
         return None
 
 
-def _compose_followup_message(lead: dict[str, Any], attempt_num: int) -> tuple[str, str]:
+def _compose_followup_message(lead: dict[str, Any], attempt_num: int, use_llm: bool = True) -> tuple[str, str]:
     prods = ", ".join(lead.get("recommended_products") or ["Amazon Business Prime"])
     objs = ", ".join(lead.get("objections") or [])
     budget = lead.get("monthly_gmv_inr")
     budget_txt = f"₹{float(budget)/100000:.1f}L" if budget else "your upcoming order"
 
-    prompt = (
-        f"Write a concise (max 70 words) personalized Amazon sales follow-up #{attempt_num} "
-        f"via {lead.get('preferred_channel', 'email')} for {lead.get('name')} ({lead.get('company') or 'Buyer'}). "
-        f"Context: {lead.get('summary')}. Products: {prods}. Objections: {objs or 'none'}. Budget: {budget_txt}. "
-        f"Return JSON: {{\"message\": \"...\", \"decision_reason\": \"...\"}}"
-    )
-    res = llm_router.generate(
-        "You write crisp, respectful, helpful Amazon & Amazon Business sales follow-ups grounded in prior context.",
-        [{"role": "user", "content": prompt}],
-        json_mode=True,
-        prefer_fast=True,
-    )
-    if res.parsed_json and res.parsed_json.get("message"):
-        return (
-            str(res.parsed_json["message"]),
-            str(res.parsed_json.get("decision_reason") or f"Follow-up #{attempt_num} via {lead.get('preferred_channel')}"),
+    if use_llm:
+        prompt = (
+            f"Write a concise (max 70 words) personalized Amazon sales follow-up #{attempt_num} "
+            f"via {lead.get('preferred_channel', 'email')} for {lead.get('name')} ({lead.get('company') or 'Buyer'}). "
+            f"Context: {lead.get('summary')}. Products: {prods}. Objections: {objs or 'none'}. Budget: {budget_txt}. "
+            f"Return JSON: {{\"message\": \"...\", \"decision_reason\": \"...\"}}"
         )
+        res = llm_router.generate(
+            "You write crisp, respectful, helpful Amazon & Amazon Business sales follow-ups grounded in prior context.",
+            [{"role": "user", "content": prompt}],
+            json_mode=True,
+            prefer_fast=True,
+            timeout_override=6.0,
+        )
+        if res.parsed_json and res.parsed_json.get("message"):
+            return (
+                str(res.parsed_json["message"]),
+                str(res.parsed_json.get("decision_reason") or f"Follow-up #{attempt_num} via {lead.get('preferred_channel')}"),
+            )
 
     if objs and "flipkart" in objs.lower():
         msg = (
@@ -132,7 +134,7 @@ def run_autonomous_followups(hours_ahead: int = 24, dry_run: bool = False) -> di
 
         next_attempt = attempts + 1
         channel = lead.get("preferred_channel") or "email"
-        msg, reason = _compose_followup_message(lead, next_attempt)
+        msg, reason = _compose_followup_message(lead, next_attempt, use_llm=(not dry_run))
         next_offset = 12 if lead.get("lead_temperature") == "hot" else 48
         next_due = utc_now_iso(next_offset) if next_attempt < MAX_FOLLOWUP_ATTEMPTS else None
 
@@ -155,6 +157,8 @@ def run_autonomous_followups(hours_ahead: int = 24, dry_run: bool = False) -> di
             {
                 "lead_id": lid,
                 "name": lead["name"],
+                "email": lead.get("email"),
+                "company": lead.get("company"),
                 "action": "followup_sent" if not dry_run else "would_send",
                 "channel": channel,
                 "attempt": next_attempt,

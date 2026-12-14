@@ -65,7 +65,7 @@ class MultiModelRouter:
         self.timeout_seconds = timeout_seconds
 
     def _call_gemini(
-        self, system_prompt: str, messages: list[dict[str, str]], json_mode: bool = True, model_override: str | None = None
+        self, system_prompt: str, messages: list[dict[str, str]], json_mode: bool = True, model_override: str | None = None, timeout_override: float | None = None
     ) -> tuple[str, int, int]:
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY not configured")
@@ -89,7 +89,7 @@ class MultiModelRouter:
             "contents": contents,
             "generationConfig": gen_cfg,
         }
-        with httpx.Client(timeout=self.timeout_seconds) as client:
+        with httpx.Client(timeout=timeout_override or self.timeout_seconds) as client:
             resp = client.post(url, headers=headers, json=payload)
             if resp.status_code >= 400:
                 raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:250]}")
@@ -151,6 +151,7 @@ class MultiModelRouter:
         json_mode: bool = True,
         prefer_fast: bool = False,
         simulate_primary_failure: bool | None = None,
+        timeout_override: float | None = None,
     ) -> LLMCallResult:
         fail_sim = (
             settings.simulate_primary_failure
@@ -184,7 +185,7 @@ class MultiModelRouter:
 
                 if provider == "gemini":
                     text, pt, ct = self._call_gemini(
-                        system_prompt, messages, json_mode=json_mode, model_override=model_name
+                        system_prompt, messages, json_mode=json_mode, model_override=model_name, timeout_override=timeout_override
                     )
                 elif provider == "groq":
                     text, pt, ct = self._call_openai_compat(
