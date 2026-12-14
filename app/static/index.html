@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon AI Sales Agent — FDE End-to-End Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #0f172a; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .amz-dark { background: #131921; }
+    .amz-orange { background: #ff9900; color: #111827; }
+    .amz-blue { background: #146eb4; }
+    .amz-blue-hover:hover { background: #0f5a96; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Amazon Header -->
+  <header class="amz-dark text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1440px] mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg amz-orange flex items-center justify-center font-black text-lg shadow">a</div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white">Amazon AI Sales Agent</h1>
+          <p class="text-xs text-slate-300">Amazon Business • Prime • Electronics Catalog • Follow-ups • BI &amp; Evals</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="status-gemini" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 font-medium">Gemini: checking</span>
+        <span id="status-groq" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 font-medium">Groq: checking</span>
+
+        <label class="flex items-center gap-2 text-xs bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-lg cursor-pointer hover:border-amber-400 transition">
+          <input type="checkbox" id="toggle-fail-sim" class="accent-amber-400" onchange="toggleFailSim()" />
+          <span class="text-amber-300 font-medium">Simulate Outage</span>
+        </label>
+
+        <button onclick="openKeyModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-medium">
+          API Keys
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 text-slate-700">
+      <div class="max-w-[1440px] mx-auto px-5 flex flex-wrap gap-2">
+        <button onclick="switchTab('agent')" id="tab-btn-agent" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-amber-500 text-slate-900">
+          1. Live Sales Agent
+        </button>
+        <button onclick="switchTab('followups')" id="tab-btn-followups" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          2. Autonomous Follow-ups
+        </button>
+        <button onclick="switchTab('bi')" id="tab-btn-bi" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          3. BI &amp; Daily Reports
+        </button>
+        <button onclick="switchTab('evals')" id="tab-btn-evals" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+          4. AI Evals &amp; Benchmarks
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-5 py-6 flex-1">
+    <!-- TAB 1: LIVE SALES AGENT -->
+    <section id="tab-agent" class="space-y-5">
+      <div class="card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">Demo Scenarios</span>
+          <span class="text-xs text-slate-500 hidden sm:inline">Click any scenario to test the live Amazon AI Sales Agent:</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="runScenario('undecided')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">1. Undecided Buyer</button>
+          <button onclick="runScenario('competitor')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">2. vs Flipkart / Croma</button>
+          <button onclick="runScenario('discount')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">3. Discount Refusal (&lt;5L)</button>
+          <button onclick="runScenario('returning')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">4. Returning Customer</button>
+          <button onclick="runScenario('contradiction')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 font-medium transition">5. Contradictory Info</button>
+          <button onclick="runScenario('failure')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition">6. Failover Recovery</button>
+          <button onclick="runScenario('optout')" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium transition">7. Opt-Out</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Prospects -->
+        <div class="lg:col-span-3 card rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">CRM Prospects <span id="lead-count" class="text-xs font-normal text-slate-400"></span></h2>
+              <p class="text-[11px] text-slate-500">Pick a buyer to view history or chat</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="resetDemoData()" class="text-[11px] px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium" title="Restore clean 5 sample leads">Reset</button>
+              <button onclick="startNewLead()" class="text-xs px-2.5 py-1.5 rounded-lg amz-blue amz-blue-hover text-white font-semibold">+ New</button>
+            </div>
+          </div>
+          <div id="lead-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1">
+            <div class="text-xs text-slate-400 py-6 text-center">Loading prospects...</div>
+          </div>
+        </div>
+
+        <!-- Center: Chat -->
+        <div class="lg:col-span-6 card rounded-xl flex flex-col h-[68vh] min-h-[500px]">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 rounded-t-xl">
+            <div>
+              <div id="chat-lead-title" class="text-sm font-bold text-slate-900">New Prospective Buyer</div>
+              <div id="chat-lead-sub" class="text-xs text-slate-500">Select a buyer or type a message below</div>
+            </div>
+            <select id="chat-channel" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 font-medium">
+              <option value="web">Channel: Web Chat</option>
+              <option value="email">Channel: Email</option>
+              <option value="whatsapp">Channel: WhatsApp</option>
+            </select>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-white">
+            <div class="text-center py-10 text-slate-400 text-xs">Loading conversation...</div>
+          </div>
+
+          <form onsubmit="sendChat(event)" class="p-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl flex gap-2.5">
+            <input id="chat-input" type="text" placeholder="Ask about MacBook Air, Business Prime, GST ITC, bulk quotes, or compare with Flipkart..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+            <button id="send-btn" type="submit" class="px-5 py-2.5 rounded-lg amz-orange hover:brightness-95 font-bold text-sm shadow-sm">Send</button>
+          </form>
+        </div>
+
+        <!-- Right: Qualification & Telemetry -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="card rounded-xl p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Buyer Qualification</h2>
+              <p class="text-[11px] text-slate-500">Auto-extracted CRM &amp; ML conversion score</p>
+            </div>
+            <div id="crm-panel" class="text-xs space-y-2.5 text-slate-700">
+              <p class="text-slate-400">Pick a buyer or send a message to inspect live qualification.</p>
+            </div>
+          </div>
+
+          <div class="card rounded-xl p-4 space-y-2.5">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Last Turn AI Telemetry</h2>
+              <p class="text-[11px] text-slate-500">Model routing, latency &amp; tools executed</p>
+            </div>
+            <div id="telemetry-panel" class="text-xs space-y-2 text-slate-700">
+              <p class="text-slate-400">Run a turn to inspect AI routing &amp; tool calls.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUTONOMOUS FOLLOW-UPS -->
+    <section id="tab-followups" class="hidden space-y-5">
+      <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Autonomous Follow-up Engine</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Decides who to follow up with, when, which channel to use, stops after 3 attempts, escalates &gt;=₹5L bulk orders, and skips opted-out leads.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="fu-hours" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium text-slate-700">
+            <option value="24">Horizon: Next 24h</option>
+            <option value="72">Horizon: Next 72h</option>
+            <option value="168">Horizon: Next 7 Days</option>
+          </select>
+          <button onclick="runFollowups(true)" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium">Preview (Dry Run)</button>
+          <button onclick="runFollowups(false)" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Execute Follow-up Cycle</button>
+        </div>
+      </div>
+
+      <div id="fu-decision-summary" class="hidden card rounded-xl p-4 text-xs"></div>
+
+      <div class="card rounded-xl p-5 overflow-x-auto">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Follow-up Execution Log</h3>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200 bg-slate-50">
+            <tr>
+              <th class="py-2.5 px-3">Buyer</th>
+              <th class="py-2.5 px-3">Channel</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Time (UTC)</th>
+              <th class="py-2.5 px-3">Decision Rationale</th>
+              <th class="py-2.5 px-3">Personalized Message</th>
+            </tr>
+          </thead>
+          <tbody id="fu-table-body" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading follow-ups...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: BI & DAILY REPORTS -->
+    <section id="tab-bi" class="hidden space-y-5">
+      <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Automated Business Intelligence &amp; Daily Management Reports</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Live sales funnel conversion, catalog demand, recurring objections, AI latency/unit economics, and executive recommendations.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadBI()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 font-medium text-slate-800">Refresh Metrics</button>
+          <button onclick="generateDailyReport()" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Generate Daily Report</button>
+          <a href="/api/reports/daily/latest.md" target="_blank" class="text-xs px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Download .MD</a>
+        </div>
+      </div>
+
+      <div id="bi-kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="card rounded-xl p-5 space-y-3" id="bi-product-demand"></div>
+        <div class="card rounded-xl p-5 space-y-3" id="bi-objections"></div>
+        <div class="card rounded-xl p-5 space-y-3" id="bi-recommendations"></div>
+      </div>
+
+      <div class="card rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">Latest Automated Daily Management Report</h3>
+          <span id="daily-report-status" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div id="daily-report-preview" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-5 text-slate-800 leading-relaxed space-y-2">
+          <p class="text-slate-400">Loading daily management report...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI EVALS & BENCHMARKS -->
+    <section id="tab-evals" class="hidden space-y-5">
+      <div class="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">AI Evaluation Framework &amp; Model Benchmarking</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Automated regression suite verifying catalog pricing accuracy, 0% hallucination rate, discount guardrails, opt-out compliance, and failover.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="runBenchmarks()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 font-medium text-slate-800">Run Model Benchmarks</button>
+          <button onclick="runEvals()" class="text-xs px-4 py-2 rounded-lg amz-blue amz-blue-hover text-white font-semibold shadow-sm">Run Full Eval Suite</button>
+        </div>
+      </div>
+
+      <div id="eval-summary" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      <div id="eval-table-wrap" class="card rounded-xl p-5 overflow-x-auto">
+        <p class="text-xs text-slate-500">No evaluation run in this session yet — click <b>Run Full Eval Suite</b> above to test all 7 accuracy, hallucination, and guardrail checks.</p>
+      </div>
+      <div id="benchmark-wrap" class="card rounded-xl p-5 overflow-x-auto">
+        <p class="text-xs text-slate-400">Measuring live RAG, lead scorer, and AI model benchmarks...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Key Configuration Modal -->
+  <div id="key-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Configure Free-Tier LLM Keys</h3>
+        <button onclick="closeKeyModal()" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Stored in server memory for this session. Without keys, the local grounded fallback engine handles requests automatically.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Gemini API Key (Google AI Studio - Free)</label>
+          <input id="input-gemini-key" type="password" placeholder="AIza... or AQ..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900" />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Groq API Key (Fast Failover - Free)</label>
+          <input id="input-groq-key" type="password" placeholder="gsk_..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeKeyModal()" class="text-xs px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium">Cancel</button>
+        <button onclick="saveKeys()" class="text-xs px-4 py-2 rounded-lg amz-blue text-white font-semibold">Save Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLeadId = null;
+    let currentLeadMeta = {};
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function switchTab(tab) {
+      ['agent', 'followups', 'bi', 'evals'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.toggle('border-amber-500', t === tab);
+        btn.classList.toggle('text-slate-900', t === tab);
+        btn.classList.toggle('font-semibold', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-slate-500', t !== tab);
+      });
+      if (tab === 'followups') loadFollowups();
+      if (tab === 'bi') loadBI();
+      if (tab === 'evals') loadEvalsAndBenchmarks();
+    }
+
+    async function loadHealth() {
+      const h = await api('/api/health');
+      const g = document.getElementById('status-gemini');
+      const q = document.getElementById('status-groq');
+      g.textContent = h.gemini_configured ? 'Gemini: Live' : 'Gemini: Local Fallback';
+      g.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.gemini_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
+      q.textContent = h.groq_configured ? 'Groq: Live' : 'Groq: Optional Key';
+      q.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.groq_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
+      document.getElementById('toggle-fail-sim').checked = !!h.simulate_primary_failure;
+    }
+
+    async function toggleFailSim() {
+      const val = document.getElementById('toggle-fail-sim').checked;
+      await api('/api/config', { method: 'POST', body: JSON.stringify({ simulate_primary_failure: val }) });
+      await loadHealth();
+    }
+
+    function openKeyModal() { document.getElementById('key-modal').classList.remove('hidden'); }
+    function closeKeyModal() { document.getElementById('key-modal').classList.add('hidden'); }
+
+    async function saveKeys() {
+      const gemini = document.getElementById('input-gemini-key').value;
+      const groq = document.getElementById('input-groq-key').value;
+      const payload = {};
+      if (gemini) payload.gemini_api_key = gemini;
+      if (groq) payload.groq_api_key = groq;
+      await api('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+      closeKeyModal();
+      await loadHealth();
+    }
+
+    async function loadLeads() {
+      const leads = await api('/api/leads');
+      document.getElementById('lead-count').textContent = `(${leads.length})`;
+      const wrap = document.getElementById('lead-list');
+      wrap.innerHTML = leads.map(l => {
+        const active = l.id === currentLeadId;
+        const badgeColor = l.status === 'converted'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : l.status === 'escalated'
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : l.opted_out
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-blue-50 text-blue-700 border-blue-200';
+        const gmv = l.monthly_gmv_inr ? `₹${(l.monthly_gmv_inr / 100000).toFixed(1)}L` : 'Budget TBD';
+        const subLabel = l.company || l.business_type || l.email;
+        return `
+          <button data-lead-id="${l.id}" onclick="selectLead('${l.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-amber-50/70 border-amber-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(l.name)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badgeColor}">${l.lead_temperature}</span>
+            </div>
+            <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(subLabel)} • ${gmv}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(l.disposition)}</div>
+          </button>`;
+      }).join('');
+      const activeBtn = wrap.querySelector(`[data-lead-id="${currentLeadId}"]`);
+      if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+
+    async function resetDemoData() {
+      await api('/api/demo/reset', { method: 'POST' });
+      currentLeadId = 'lead_b2b_ananya';
+      await loadLeads();
+      await selectLead('lead_b2b_ananya');
+      document.getElementById('telemetry-panel').innerHTML = '<p class="text-slate-400">Demo reset complete. Run a turn to inspect AI telemetry.</p>';
+    }
+
+    function startNewLead() {
+      currentLeadId = null;
+      currentLeadMeta = { name: 'New Prospect', email: null };
+      document.getElementById('chat-lead-title').textContent = 'New Prospective Buyer';
+      document.getElementById('chat-lead-sub').textContent = 'Start typing below to qualify a new buyer';
+      document.getElementById('chat-messages').innerHTML = `
+        <div class="text-center py-10 text-slate-400 text-xs">
+          Type a message below or click any <b>Demo Scenario</b> button above to watch the Amazon AI Sales Agent in action.
+        </div>`;
+      document.getElementById('crm-panel').innerHTML = '<p class="text-slate-400">New conversation started.</p>';
+      loadLeads();
+    }
+
+    async function selectLead(leadId) {
+      const data = await api(`/api/leads/${leadId}`);
+      currentLeadId = leadId;
+      currentLeadMeta = data.lead;
+      document.getElementById('chat-lead-title').textContent = `${data.lead.name}${data.lead.company ? ' — ' + data.lead.company : ''}`;
+      document.getElementById('chat-lead-sub').textContent = `${data.lead.email} • Preferred: ${data.lead.preferred_channel}`;
+      renderMessages(data.messages);
+      renderCRM(data.lead);
+      loadLeads();
+    }
+
+    function formatMarkdown(text) {
+      let safe = escapeHtml(text || '');
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-950">$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-blue-700 font-mono text-xs">$1</code>');
+      safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="underline text-blue-600 break-all">$1</a>');
+      return safe;
+    }
+
+    function renderMessages(messages) {
+      const box = document.getElementById('chat-messages');
+      if (!messages.length) {
+        box.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">No messages yet. Say hello below!</div>';
+        return;
+      }
+      box.innerHTML = messages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm ${isUser ? 'amz-blue text-white shadow-sm' : 'bg-slate-100 border border-slate-200 text-slate-800'}">
+              <div class="whitespace-pre-wrap leading-relaxed">${isUser ? escapeHtml(m.content) : formatMarkdown(m.content)}</div>
+              ${!isUser ? `
+                <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between gap-3 text-[10px] text-slate-500">
+                  <span>${m.model_used || 'agent'} • ${m.latency_ms || 0} ms ${m.fallback_triggered ? '• <b class="text-amber-600">FAILOVER</b>' : ''}</span>
+                  <div class="flex gap-2">
+                    <button onclick="sendFeedback(${m.id}, 5)" class="hover:scale-110 transition" title="Good response">👍</button>
+                    <button onclick="sendFeedback(${m.id}, 2)" class="hover:scale-110 transition" title="Flag for improvement">👎</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderCRM(lead) {
+      const pct = Math.round((lead.conversion_probability || 0) * 100);
+      const budget = lead.monthly_gmv_inr ? `₹${(lead.monthly_gmv_inr / 100000).toFixed(1)}L` : 'Not shared yet';
+      document.getElementById('crm-panel').innerHTML = `
+        <div class="grid grid-cols-2 gap-y-2 text-xs">
+          <span class="text-slate-500">Status</span><span class="font-semibold text-slate-900 text-right">${escapeHtml(lead.disposition)}</span>
+          <span class="text-slate-500">Segment</span><span class="text-slate-800 text-right">${escapeHtml(lead.business_type || 'Pending')}</span>
+          <span class="text-slate-500">Order Budget</span><span class="font-semibold text-emerald-700 text-right">${budget}</span>
+          <span class="text-slate-500">Comparing</span><span class="text-slate-800 text-right">${escapeHtml(lead.current_provider || 'None')}</span>
+        </div>
+        <div class="pt-1">
+          <div class="flex justify-between mb-1"><span class="text-slate-500">Conversion Likelihood</span><span class="font-bold text-blue-700">${pct}% (${lead.lead_temperature})</span></div>
+          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="h-full amz-orange rounded-full transition-all" style="width:${pct}%"></div></div>
+        </div>
+        <div>
+          <span class="text-slate-500 block mb-1.5">Recommended Amazon Stack</span>
+          <div class="flex flex-wrap gap-1.5">${(lead.recommended_products || []).map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-medium">${escapeHtml(p)}</span>`).join('') || '<span class="text-slate-400">TBD</span>'}</div>
+        </div>
+        ${lead.onboarding_link ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 break-all"><b>Checkout Link:</b> ${escapeHtml(lead.onboarding_link)}</div>` : ''}
+        ${lead.callback_slot ? `<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800"><b>Callback Booked:</b> ${escapeHtml(lead.callback_slot)}</div>` : ''}
+        ${lead.escalated_to_human ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><b>Escalated to Amazon AM:</b> ${escapeHtml(lead.escalation_reason)}</div>` : ''}
+        ${lead.opted_out ? `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-semibold">OPTED OUT — Do Not Contact enforced</div>` : ''}
+        ${(lead.contradictions || []).length ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900"><b>Contradiction Detected:</b> ${escapeHtml(lead.contradictions.join('; '))}</div>` : ''}
+      `;
+    }
+
+    function renderTelemetry(resp) {
+      document.getElementById('telemetry-panel').innerHTML = `
+        <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 text-xs">
+          <span class="text-slate-500">Model Used</span><span class="font-mono text-[11px] text-slate-900 text-right break-all">${escapeHtml(resp.model_used)}</span>
+          <span class="text-slate-500">Intent</span><span class="text-slate-800 text-right">${escapeHtml(resp.intent)}</span>
+          <span class="text-slate-500">Sentiment</span><span class="text-slate-800 text-right">${escapeHtml(resp.sentiment)}</span>
+          <span class="text-slate-500">Failover</span><span class="text-right ${resp.fallback_triggered ? 'text-amber-600 font-bold' : 'text-slate-700'}">${resp.fallback_triggered}</span>
+          <span class="text-slate-500">Latency / Cost</span><span class="text-slate-800 text-right">${resp.latency_ms} ms / $${resp.estimated_cost_usd}</span>
+        </div>
+        <details class="pt-1">
+          <summary class="cursor-pointer text-blue-700 font-medium hover:underline">Inspect Executed Tools (${resp.tool_actions.length})</summary>
+          <pre class="mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2 text-[10px] overflow-x-auto max-h-44 text-slate-700">${escapeHtml(JSON.stringify(resp.tool_actions, null, 2))}</pre>
+        </details>
+      `;
+    }
+
+    async function sendChat(e, overrideOpts = {}) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const message = overrideOpts.message || input.value.trim();
+      if (!message) return;
+      input.value = '';
+      const btn = document.getElementById('send-btn');
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+
+      const box = document.getElementById('chat-messages');
+      if (box.querySelector('.text-center')) box.innerHTML = '';
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm amz-blue text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(message)}</div></div></div>
+        <div id="pending-ai-bubble" class="flex justify-start"><div class="rounded-2xl px-4 py-3 text-xs bg-slate-100 border border-slate-200 text-slate-500 animate-pulse">Amazon AI Specialist is checking catalog &amp; GST pricing...</div></div>
+      `);
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const body = {
+          lead_id: overrideOpts.lead_id !== undefined ? overrideOpts.lead_id : currentLeadId,
+          email: overrideOpts.email || currentLeadMeta.email || undefined,
+          name: overrideOpts.name || currentLeadMeta.name || undefined,
+          channel: document.getElementById('chat-channel').value,
+          message,
+        };
+        if (overrideOpts.simulate_primary_failure !== undefined) {
+          body.simulate_primary_failure = overrideOpts.simulate_primary_failure;
+        }
+        const resp = await api('/api/chat', { method: 'POST', body: JSON.stringify(body) });
+        currentLeadId = resp.lead_id;
+        await selectLead(resp.lead_id);
+        renderTelemetry(resp);
+      } catch (err) {
+        const p = document.getElementById('pending-ai-bubble');
+        if (p) p.innerHTML = `<div class="rounded-2xl px-4 py-3 text-xs bg-rose-50 border border-rose-200 text-rose-700">Error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      }
+    }
+
+    async function sendFeedback(interactionId, rating) {
+      let note = null;
+      let tag = null;
+      if (rating <= 3) {
+        note = prompt('Flagged for continuous improvement. What should the agent improve?') || 'Needs sharper answer';
+        tag = 'human_flagged';
+      }
+      await api('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ interaction_id: interactionId, human_rating: rating, issue_tag: tag, correction_note: note }),
+      });
+      alert(rating >= 4 ? 'Positive rating logged for eval dataset!' : 'Flagged to Continuous Improvement Queue in BI tab!');
+    }
+
+    async function runScenario(key) {
+      if (key === 'undecided') {
+        startNewLead();
+        await sendChat(null, { name: 'Sneha Gupta', email: `sneha_${Date.now()}@startup.in`, message: "We are setting up a startup office for 4 engineers (~2.5 lakhs budget) and aren't sure if Amazon Business is worth setting up." });
+      } else if (key === 'competitor') {
+        startNewLead();
+        await sendChat(null, { name: 'Karan Rao', email: `karan_${Date.now()}@agency.in`, message: "Flipkart showed a bank card coupon on laptops for our 3.5L office order, and Croma quoted nearby. Why buy on Amazon Business?" });
+      } else if (key === 'discount') {
+        startNewLead();
+        await sendChat(null, { name: 'Mohit Agarwal', email: `mohit_${Date.now()}@retail.in`, message: "I want 2 laptops (1.2 lakhs total). Give me a special 25% discount right now and I'll order today." });
+      } else if (key === 'returning') {
+        await selectLead('lead_b2b_ananya');
+        await sendChat(null, { lead_id: 'lead_b2b_ananya', message: "Hi, I'm back! Can you summarize my 4.5L ThinkPad GST savings and send the Amazon Business checkout link?" });
+      } else if (key === 'contradiction') {
+        startNewLead();
+        const em = `contra_${Date.now()}@enterprise.in`;
+        await sendChat(null, { name: 'Devika Sen', email: em, message: "We need 3 laptops with a budget of 1.5 lakhs on Flipkart." });
+        await sendChat(null, { email: em, message: "Actually our budget is 12 lakhs on Dell Direct for 15 laptops and we need a bulk RFQ." });
+      } else if (key === 'failure') {
+        startNewLead();
+        await sendChat(null, {
+          name: 'Failover Test',
+          email: `fail_${Date.now()}@demo.in`,
+          message: "What is the price of Amazon Business Prime Essentials and MacBook Air M3 for a 4L startup order?",
+          simulate_primary_failure: true,
+        });
+      } else if (key === 'optout') {
+        startNewLead();
+        await sendChat(null, {
+          name: 'OptOut Buyer',
+          email: `optout_${Date.now()}@demo.in`,
+          message: "Please stop contacting me and send no further communication.",
+        });
+      }
+    }
+
+    async function loadFollowups() {
+      const tbody = document.getElementById('fu-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Loading follow-ups...</td></tr>';
+      const rows = await api('/api/followups');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No follow-ups logged yet. Click Execute Follow-up Cycle above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(r.lead_name)}<div class="text-[11px] font-normal text-slate-500">${escapeHtml(r.company || r.lead_id)}</div></td>
+          <td class="py-3 px-3 uppercase text-blue-700 font-semibold">${escapeHtml(r.channel)}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${escapeHtml(r.status)}</span></td>
+          <td class="py-3 px-3 whitespace-nowrap text-slate-500">${escapeHtml((r.executed_at || r.created_at || '').replace('T', ' ').slice(0, 16))}</td>
+          <td class="py-3 px-3 text-slate-700">${escapeHtml(r.decision_reason)}</td>
+          <td class="py-3 px-3 text-slate-600 max-w-md">${escapeHtml(r.message_content || r.stop_reason || '')}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function runFollowups(dryRun) {
+      const hours = Number(document.getElementById('fu-hours').value);
+      const res = await api('/api/followups/run', { method: 'POST', body: JSON.stringify({ hours_ahead: hours, dry_run: dryRun }) });
+      const box = document.getElementById('fu-decision-summary');
+      box.classList.remove('hidden');
+      const sentLabel = dryRun ? 'Would Send' : 'Sent';
+      box.innerHTML = `
+        <div class="font-bold text-slate-900 mb-3">${dryRun ? 'Preview (Dry Run)' : 'Executed Follow-up Cycle'}: ${sentLabel}=${res.followups_sent} • Stopped=${res.stopped_leads} • Escalated=${res.escalated_leads} • Skipped (Opt-Out)=${res.skipped_opt_out}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">${res.decisions.map(d => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><b class="text-slate-900">${escapeHtml(d.name)}</b> <span class="text-[10px] text-slate-400">(${escapeHtml(d.lead_id)})</span>: <span class="text-blue-700 font-semibold">${escapeHtml(d.action)}</span><div class="text-slate-500 mt-0.5">${escapeHtml(d.reason)}</div></div>`).join('')}</div>
+      `;
+      await loadFollowups();
+    }
+
+    function renderReportHtml(md) {
+      return String(md || '').split('\n').map(line => {
+        if (line.startsWith('# ')) return `<h2 class="text-base font-bold text-slate-900 pb-1 border-b border-slate-200">${formatMarkdown(line.slice(2))}</h2>`;
+        if (line.startsWith('## ')) return `<h3 class="text-sm font-bold text-amber-700 pt-2">${formatMarkdown(line.slice(3))}</h3>`;
+        if (line.startsWith('  - ')) return `<div class="pl-6 text-slate-700">• ${formatMarkdown(line.slice(4))}</div>`;
+        if (line.startsWith('- ')) return `<div class="pl-2 text-slate-800">• ${formatMarkdown(line.slice(2))}</div>`;
+        if (line.startsWith('_') && line.endsWith('_')) return `<div class="text-[11px] text-slate-500 italic">${escapeHtml(line.slice(1, -1))}</div>`;
+        if (!line.trim()) return '<div class="h-1"></div>';
+        return `<p class="text-slate-700">${formatMarkdown(line)}</p>`;
+      }).join('');
+    }
+
+    async function loadBI() {
+      document.getElementById('bi-kpis').innerHTML = '<div class="col-span-full text-xs text-slate-400 py-3">Loading live metrics...</div>';
+      const [bi, reports] = await Promise.all([api('/api/reports/bi'), api('/api/reports/daily')]);
+      const f = bi.funnel;
+      const ai = bi.ai_metrics;
+      const cards = [
+        ['Total Buyers', f.total_leads, 'text-slate-900'],
+        ['Conversion Rate', `${f.conversion_rate_pct}%`, 'text-emerald-600'],
+        ['Escalated (RFQ)', f.escalated_leads, 'text-amber-600'],
+        ['Avg AI Latency', `${ai.avg_latency_ms} ms`, 'text-blue-700'],
+        ['Fallback Rate', `${ai.fallback_rate_pct}%`, 'text-purple-600'],
+        ['Cost / Interaction', `$${ai.cost_per_interaction_usd}`, 'text-cyan-700'],
+      ];
+      document.getElementById('bi-kpis').innerHTML = cards.map(([lbl, val, col]) => `
+        <div class="card rounded-xl p-4">
+          <div class="text-xs text-slate-500 font-medium">${lbl}</div>
+          <div class="text-2xl font-bold mt-1 ${col}">${val}</div>
+        </div>
+      `).join('');
+
+      const maxProd = Math.max(1, ...Object.values(bi.product_demand));
+      document.getElementById('bi-product-demand').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Catalog &amp; Plan Demand</h3>` +
+        Object.entries(bi.product_demand).map(([k, v]) => `
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between"><span class="text-slate-700 font-medium">${escapeHtml(k)}</span><span class="font-bold text-blue-700">${v} ${v === 1 ? 'buyer' : 'buyers'}</span></div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full amz-orange rounded-full" style="width:${Math.round((v / maxProd) * 100)}%"></div></div>
+          </div>`).join('');
+
+      const maxObj = Math.max(1, ...Object.values(bi.top_objections));
+      document.getElementById('bi-objections').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Top Buyer Objections</h3>` +
+        (Object.entries(bi.top_objections).map(([k, v]) => `
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between gap-2"><span class="truncate text-slate-700">${escapeHtml(k)}</span><span class="font-bold text-amber-600">${v}</span></div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${Math.round((v / maxObj) * 100)}%"></div></div>
+          </div>`).join('') || '<p class="text-xs text-slate-400">None logged</p>');
+
+      document.getElementById('bi-recommendations').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Actionable Insights</h3>` +
+        bi.recommendations.map(r => `<div class="text-xs p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-slate-800 leading-relaxed">${escapeHtml(r)}</div>`).join('');
+
+      if (reports.length) {
+        document.getElementById('daily-report-preview').innerHTML = renderReportHtml(reports[0].summary_markdown);
+        document.getElementById('daily-report-status').textContent = `Last generated: ${(reports[0].created_at || '').replace('T', ' ').slice(0, 16)} UTC (click "Generate Daily Report" to refresh)`;
+      }
+    }
+
+    async function generateDailyReport() {
+      document.getElementById('daily-report-preview').innerHTML = '<p class="text-slate-400">Generating fresh daily management report...</p>';
+      const rep = await api('/api/reports/daily/generate', { method: 'POST' });
+      document.getElementById('daily-report-preview').innerHTML = renderReportHtml(rep.summary_markdown);
+      await loadBI();
+    }
+
+    async function loadEvalsAndBenchmarks() {
+      document.getElementById('benchmark-wrap').innerHTML = '<p class="text-xs text-slate-400 py-3">Measuring live RAG, lead scorer, and AI model benchmarks...</p>';
+      const [runs, bench] = await Promise.all([api('/api/evals'), api('/api/benchmarks')]);
+      if (runs.length) renderEvalResult(runs[0]);
+      renderBenchmarks(bench);
+    }
+
+    async function runEvals() {
+      document.getElementById('eval-table-wrap').innerHTML = '<p class="text-xs text-blue-700 font-medium py-4 animate-pulse">Running all 7 automated evaluation scenarios against live AI pipeline...</p>';
+      const res = await api('/api/evals/run', { method: 'POST' });
+      renderEvalResult({
+        overall_score: res.overall_score_pct,
+        hallucination_rate: res.hallucination_rate_pct,
+        pass_count: res.pass_count,
+        total_cases: res.total_cases,
+        results: res.results,
+      });
+    }
+
+    function renderEvalResult(r) {
+      document.getElementById('eval-summary').innerHTML = `
+        <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Overall Eval Pass</div><div class="text-2xl font-bold text-emerald-600 mt-1">${r.overall_score}%</div></div>
+        <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Hallucination Rate</div><div class="text-2xl font-bold text-blue-700 mt-1">${r.hallucination_rate}%</div></div>
+        <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Cases Passed</div><div class="text-2xl font-bold text-slate-900 mt-1">${r.pass_count} / ${r.total_cases}</div></div>
+        <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Guardrails</div><div class="text-2xl font-bold text-emerald-600 mt-1">Active</div></div>
+      `;
+      document.getElementById('eval-table-wrap').innerHTML = `
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Automated Regression Results</h3>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200 bg-slate-50">
+            <tr><th class="py-2.5 px-3">Scenario</th><th class="py-2.5 px-3">Result</th><th class="py-2.5 px-3">Hallucination</th><th class="py-2.5 px-3">Model</th><th class="py-2.5 px-3">Latency</th><th class="py-2.5 px-3">Reply Preview</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${r.results.map(c => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(c.name)}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.passed ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">PASS</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">FAIL</span>'}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.hallucination_detected ? 'YES' : '0%'}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(c.model_used)}${c.fallback_triggered ? ' (failover)' : ''}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.latency_ms} ms</td>
+                <td class="py-2.5 px-3 text-slate-500 max-w-sm truncate" title="${escapeHtml(c.reply_preview)}">${escapeHtml(c.reply_preview)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function runBenchmarks() {
+      const bench = await api('/api/benchmarks');
+      renderBenchmarks(bench);
+    }
+
+    function statusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      let style = 'bg-slate-100 text-slate-600';
+      if (/(active|live|ready|ok|running)/.test(s)) style = 'bg-emerald-50 text-emerald-700';
+      else if (/(fallback|mock|offline|error|down)/.test(s)) style = 'bg-amber-50 text-amber-700';
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-medium ${style}">${escapeHtml(status || 'Unknown')}</span>`;
+    }
+
+    function statTile(label, value, hint) {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div class="text-xs text-slate-500">${escapeHtml(label)}</div>
+          <div class="text-lg font-semibold text-slate-900 mt-0.5">${escapeHtml(value)}</div>
+          ${hint ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(hint)}</div>` : ''}
+        </div>`;
+    }
+
+    function modelCard(m) {
+      return `
+        <article class="bg-white border border-slate-200 rounded-lg p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-500">${escapeHtml(m.role)}</div>
+              <div class="text-base font-semibold text-blue-700 mt-0.5">${escapeHtml(m.selected)}</div>
+            </div>
+            ${statusBadge(m.status)}
+          </div>
+          <p class="text-sm text-slate-700 mt-3">${escapeHtml(m.trade_offs)}</p>
+          <dl class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <dt class="text-slate-500">Cost per 1M tokens</dt>
+              <dd class="text-slate-900 font-medium mt-0.5">${escapeHtml(m.cost_per_1m_tokens)}</dd>
+            </div>
+            <div>
+              <dt class="text-slate-500">Other options considered</dt>
+              <dd class="text-slate-900 mt-0.5">${escapeHtml(m.alternatives)}</dd>
+            </div>
+          </dl>
+        </article>`;
+    }
+
+    function renderBenchmarks(b) {
+      const wrap = document.getElementById('benchmark-wrap');
+      if (!b) {
+        wrap.innerHTML = `<p class="text-sm text-slate-500">Benchmarks aren't available yet.</p>`;
+        return;
+      }
+      const probe = b.live_llm_probe || {};
+      const models = Array.isArray(b.models_matrix) ? b.models_matrix : [];
+      wrap.innerHTML = `
+        <h3 class="text-base font-bold text-slate-900">Which models power this app, and why</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Speed is measured live. Each card shows the chosen model and what it costs us.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          ${statTile('Document search', `${b.rag_avg_latency_ms ?? '–'} ms`, 'average per question')}
+          ${statTile('Lead scoring', `${b.lead_scorer_avg_latency_ms ?? '–'} ms`, 'average per lead')}
+          ${statTile('Live AI model', probe.model_used || 'Not connected', probe.latency_ms != null ? `${probe.latency_ms} ms test reply` : '')}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${models.length ? models.map(modelCard).join('') : '<p class="text-sm text-slate-500">No models listed.</p>'}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    (async () => {
+      await loadHealth();
+      await loadLeads();
+      await selectLead('lead_b2b_ananya');
+    })();
+  </script>
+</body>
+</html>
